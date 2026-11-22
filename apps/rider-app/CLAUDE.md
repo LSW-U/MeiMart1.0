@@ -108,6 +108,7 @@ export const colors = {
 8. **不要硬编码颜色**：全部使用 theme colors 或 Tailwind className
 9. **每个可交互组件必须有 a11y 属性**：`accessibilityLabel` / `accessibilityRole`
 10. **表单统一 React Hook Form + Zod**：不要用原生 state 管表单
+11. **单文件跑测用 `pnpm -F mei-delivery-app run test:file <path>`，勿裸 `jest <path>`**：本端 jest `collectCoverage: true` 常开，裸跑会触发全仓采集与 coverageThreshold 评估（终审总账 §十一⅚；test:file 已带 `--coverage=false`）
 
 ### 弱网规则（东帝汶网络环境是常态）
 

@@ -59,6 +59,9 @@ jobs:
           # （Q6 语义：存量记账不拦截 / 新增拦截，基线见 scripts/gate/*-baseline.json）
           pnpm -F mei-mart-app run check:gate-icon
           pnpm -F mei-mart-app run check:gate-dead-key
+      # 第四轮 P1-7：rider i18n 门禁接 CI，对齐 client 口径（此前 rider 分支无任何 check）
+      - if: matrix.app == 'rider-app'
+        run: pnpm -F mei-delivery-app run check:i18n
 
   # 批次1 审查 P1-1 修复：原 job 不 install + 配置在 apps/client-app/ 子目录 +
   # PR 时校验 feature branch 多条中间 commit，三重失效。squash-merge 工作流下
