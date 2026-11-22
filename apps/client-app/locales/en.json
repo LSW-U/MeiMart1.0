@@ -1384,6 +1384,7 @@
     "E-OOS-003": "This item already has an out-of-stock report",
     "E-OOS-004": "Full shortage can only be reported at picking stage (rider stage allows partial only)",
     "E-OOS-005": "Invalid evidence photos (max 3, must be URLs uploaded via this platform)",
+    "E-OOS-012": "This order is not assigned to this rider",
     "E-TICKET-001": "Ticket not found",
     "E-TICKET-002": "Ticket status transition is not allowed",
     "E-TICKET-003": "Ticket is already in this status"

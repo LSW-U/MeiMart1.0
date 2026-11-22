@@ -1384,6 +1384,7 @@
     "E-OOS-003": "Item ne'e rejistu ona foun",
     "E-OOS-004": "Foun tomak bele rejistu deit iha fase pick (fase rider bele parcial deit)",
     "E-OOS-005": "Foto evidénsia la loos (máximu 3, tenke URL husi plataforma ne'e)",
+    "E-OOS-012": "Pedidu ida ne'e la atribui ba ita, la bele rejistra falta de stock",
     "E-TICKET-001": "Tiket la hetan",
     "E-TICKET-002": "Mudansa estatus tiket la permite",
     "E-TICKET-003": "Tiket tiha ona iha estatus ida nee"
