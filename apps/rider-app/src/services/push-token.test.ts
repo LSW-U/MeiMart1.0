@@ -138,6 +138,11 @@ jest.mock('expo-notifications', () => {
 // __RN_PLATFORM_OS__，但 push-token 直接 import Platform——jest web project 下
 // react-native 已被 moduleNameMapper 换成 host 壳，其 Platform getter 读全局变量）
 const mockPush = jest.fn();
+// a 案（模拟器代验收口 20261125）：orderId 深链先查任务归属（taskApi.getLists），
+// mock 掉避免真请求；用例内 mockResolvedValueOnce 分流 active/历史/弱网。
+jest.mock('./task', () => ({
+  taskApi: { getLists: jest.fn() },
+}));
 jest.mock('expo-router', () => ({
   // push-deep-link 用具名 router（非 useRouter hook），两者都桩。
   // Why 闭包转发不直引 mockPush：工厂在 import 期执行，const mockPush 尚未初始化
@@ -309,8 +314,28 @@ describe('routeByPushData（批C C3 深链映射）', () => {
     expect(mockPush).toHaveBeenCalledWith('/(main)/tasks');
   });
 
-  it('data.orderId（无 taskId）→ /order/:id', () => {
+  it('data.orderId（无 taskId，active 归属）→ /tasks（模拟器代验收口 a 案）', async () => {
+    // a 案：orderId 先查任务归属——active task 命中跳任务列表（进行中单打 /order/:id 必 404）
+    const { taskApi } = jest.requireMock('./task') as {
+      taskApi: { getLists: jest.Mock };
+    };
+    taskApi.getLists.mockResolvedValueOnce({
+      available: [],
+      pickups: [{ id: 't1', orderId: 'o-99' }],
+      deliveries: [],
+    });
     routeByPushData({ orderId: 'o-99' });
+    await Promise.resolve();
+    expect(mockPush).toHaveBeenCalledWith('/(main)/tasks');
+  });
+
+  it('data.orderId（无 taskId，历史单）→ /order/:id', async () => {
+    const { taskApi } = jest.requireMock('./task') as {
+      taskApi: { getLists: jest.Mock };
+    };
+    taskApi.getLists.mockResolvedValueOnce({ available: [], pickups: [], deliveries: [] });
+    routeByPushData({ orderId: 'o-99' });
+    await Promise.resolve();
     expect(mockPush).toHaveBeenCalledWith('/order/o-99');
   });
 

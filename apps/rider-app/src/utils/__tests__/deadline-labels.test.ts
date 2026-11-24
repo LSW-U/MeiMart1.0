@@ -203,3 +203,39 @@ describe('buildDeadlineLabels 方案 C：动态 liveEta 主行锚点', () => {
     expect(r.timeSub).toContain('取货剩 5 分钟');
   });
 });
+
+describe('buildDeadlineLabels 预约单豁免（模拟器代验发现收口 20261125）', () => {
+  it('scheduledFor 未到门：不判超时，主行改预约开门口径（scheduledOpensAt）', () => {
+    const task = makeStatusTask('PENDING_ASSIGN', {
+      // 静态死线（建单+45min）已过期——旧行为会判「已超时」
+      estimatedArrival: new Date(NOW - 9 * 3600_000).toISOString(),
+    });
+    task.scheduledFor = new Date(NOW + 21 * 3600_000).toISOString();
+    const r = buildDeadlineLabels(task, t, 'zh', NOW);
+    expect(r.timeLabel).not.toContain('已超时');
+    expect(r.timeTone).toBe('default');
+    expect(r.timeLabel).toContain('tasks.scheduledOpensAt');
+  });
+
+  it('scheduledFor 已到门：恢复原死线链（超时正常裁定，不豁免）', () => {
+    const task = makeStatusTask('PENDING_ASSIGN', {
+      estimatedArrival: new Date(NOW - 9 * 3600_000).toISOString(),
+    });
+    task.scheduledFor = new Date(NOW - 3600_000).toISOString();
+    const r = buildDeadlineLabels(task, t, 'zh', NOW);
+    expect(r.timeLabel).toContain('已超时');
+    expect(r.timeTone).toBe('error');
+  });
+
+  it('scheduledFor 缺失/畸形：原三档链零影响', () => {
+    const overdue = makeStatusTask('PENDING_ASSIGN', {
+      estimatedArrival: new Date(NOW - 60_000).toISOString(),
+    });
+    expect(buildDeadlineLabels(overdue, t, 'zh', NOW).timeLabel).toContain('已超时');
+    const malformed = makeStatusTask('PENDING_ASSIGN', {
+      estimatedArrival: new Date(NOW - 60_000).toISOString(),
+    });
+    malformed.scheduledFor = 'not-a-date';
+    expect(buildDeadlineLabels(malformed, t, 'zh', NOW).timeLabel).toContain('已超时');
+  });
+});

@@ -60,6 +60,25 @@ export function buildDeadlineLabels(
   // ⚠️ 挂账 #6 裁定（20261117 真机：-4280min 单被 liveEta「续命」成剩 49 分钟）：
   // liveEta 公式只算「还要多久」不感知「是否已超时」——静态死线（estimatedArrival）
   // 已过期时超时态必须以静态死线裁定，liveEta 不得掩盖（否则过期单永远显示宽裕）。
+  // 模拟器代验发现收口（20261125）：预约单豁免——scheduledFor 未到门时静态死线
+  // （建单+45min）必然过期，判「已超时」与预约 badge「xx 后可接」自相矛盾；
+  // 且后端 estimated_arrival 写死建单+45min 不感知预约单。未到门 → 整个死线链
+  // 跳过，主行改预约开门口径（scheduledOpensAt）；到门后恢复原链（含超时裁定）。
+  const scheduledAt = task.scheduledFor ? new Date(task.scheduledFor) : null;
+  const scheduledPending =
+    scheduledAt !== null && !Number.isNaN(scheduledAt.getTime()) && scheduledAt.getTime() > now;
+  if (scheduledPending) {
+    return {
+      timeLabel: t('tasks.scheduledOpensAt', {
+        time: scheduledAt!.toLocaleTimeString(localeTagFor(language), {
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+      }),
+      timeSub: withDistance('common.totalDistance', task.distanceKm, t),
+      timeTone: 'default',
+    };
+  }
   const staticDl = computeDeadline(task.estimatedArrival, now);
   const dl = staticDl?.overdue ? staticDl : (computeDeadline(task.liveEta, now) ?? staticDl);
   const distancePart = withDistance('common.totalDistance', task.distanceKm, t);
