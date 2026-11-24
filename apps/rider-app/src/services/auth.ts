@@ -49,31 +49,38 @@ function mockDelay<T>(value: T, ms = 400): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(value), ms));
 }
 
-// Why: 后端 login-password / login-sms 响应结构（参考 OpenAPI 定义）
-// 响应是 { user: {...}, accessToken, refreshToken }，不是顶层字段
+// Why: 后端 login-password / login-sms 响应结构（模拟器代验发现收口 20261125）：
+// 顶层即业务字段（无 user 嵌套对象）——auth.controller.ts mobile 分支返回扁平
+// {userId, role, accessToken, refreshToken, accessExpiresAt, refreshExpiresAt}。
+// 旧实现取 res.data.user.id 必崩 TypeError。对齐 client-app auth.ts 顶层拍平口径。
+// 注意：mock-login 响应结构与本族不同（user 嵌套），在 mockLogin 内部单独解析。
 type BackendLoginResponse = {
-  user: {
-    id: string;
-    role: AuthResult['role'];
-    phone: string | null;
-    email: string | null;
-    name: string | null;
-    avatarUrl: string | null;
-  };
+  userId: string;
+  role: AuthResult['role'];
   accessToken: string;
   refreshToken: string;
+  accessExpiresAt: number;
+  refreshExpiresAt: number;
 };
 
 // Why: mock-login 响应结构，与普通 login 不同（含 accessExpiresAt/refreshExpiresAt）
 // api.ts 响应拦截器会剥掉 { success: true, data: T } 层
-type MockLoginResponse = {
+// Why: 后端 mock-login 支持 userId 优先（mock-login.controller.ts），缺省恒解析
+// seed admin（+67099999999）——快速登录按钮显式传 Test Rider userId 防语义错位
+// （请求体形状：{role, deviceType, userId?}，在 mockLogin 内联构造）。
+
+// Test Rider userId（seed 稳定值，DB 实证 20261125；user + rider_profile 均在）
+export const DEV_RIDER_USER_ID = '27e3659e-ecea-4274-8291-c6f7b7f3e27f';
+
+// Why: mock-login 响应结构与普通 login 不同（user 嵌套对象），在 mockLogin 内部拍平
+type MockLoginRawResponse = {
   user: {
     id: string;
     role: AuthResult['role'];
     deviceType: string;
-    phone: string;
-    email: string;
-    name: string;
+    phone: string | null;
+    email: string | null;
+    name: string | null;
   };
   accessToken: string;
   refreshToken: string;
@@ -119,12 +126,12 @@ export const authApi = {
         password: payload.password,
       });
       return {
-        userId: res.data.user.id,
-        role: res.data.user.role.toLowerCase() as AuthResult['role'],
-        phone: res.data.user.phone,
-        email: res.data.user.email,
-        name: res.data.user.name,
-        avatarUrl: res.data.user.avatarUrl,
+        userId: res.data.userId,
+        role: res.data.role.toLowerCase() as AuthResult['role'],
+        phone: payload.phone,
+        email: null,
+        name: null,
+        avatarUrl: null,
         accessToken: res.data.accessToken,
         refreshToken: res.data.refreshToken,
       };
@@ -135,12 +142,12 @@ export const authApi = {
         smsCode: payload.code,
       });
       return {
-        userId: res.data.user.id,
-        role: res.data.user.role.toLowerCase() as AuthResult['role'],
-        phone: res.data.user.phone,
-        email: res.data.user.email,
-        name: res.data.user.name,
-        avatarUrl: res.data.user.avatarUrl,
+        userId: res.data.userId,
+        role: res.data.role.toLowerCase() as AuthResult['role'],
+        phone: payload.phone,
+        email: null,
+        name: null,
+        avatarUrl: null,
         accessToken: res.data.accessToken,
         refreshToken: res.data.refreshToken,
       };
@@ -152,11 +159,11 @@ export const authApi = {
   // 用于骑手端开发调试，避免需要真实骑手账号密码
   // role: customer → 用于注册骑手申请（apply 要求 customer 角色）
   // role: rider → 用于骑手功能测试
-  async mockLogin(role: 'customer' | 'rider' = 'rider'): Promise<AuthResult> {
+  async mockLogin(role: 'customer' | 'rider' = 'rider', userId?: string): Promise<AuthResult> {
     if (isMockMode) {
       return mockDelay(
         {
-          userId: mockRider.userId,
+          userId: userId ?? mockRider.userId,
           role,
           phone: mockRider.phone,
           email: null,
@@ -171,9 +178,10 @@ export const authApi = {
     }
     const deviceType = role === 'rider' ? 'rider_app' : 'client_app';
     // Why: 后端 mock-login 要求 role 大写（RIDER/CUSTOMER），前端内部用小写
-    const res = await api.post<MockLoginResponse>('/common/auth/mock-login', {
+    const res = await api.post<MockLoginRawResponse>('/common/auth/mock-login', {
       role: role.toUpperCase(),
       deviceType,
+      ...(userId ? { userId } : {}),
     });
     return {
       userId: res.data.user.id,

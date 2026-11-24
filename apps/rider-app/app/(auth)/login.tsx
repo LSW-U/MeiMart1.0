@@ -8,7 +8,7 @@ import { showToast } from '../../src/components/feedback/Toast';
 import { AppIcon, Button, Card, Input, Tabs } from '../../src/components/ui';
 import { useAuth } from '../../src/hooks/useAuth';
 import { useTranslation } from '../../src/i18n/useTranslation';
-import { isValidPhone } from '../../src/services/auth';
+import { DEV_RIDER_USER_ID, isValidPhone } from '../../src/services/auth';
 import { ApiError } from '../../src/services/api';
 import { getLanguageOptions, type AppLanguage } from '../../src/services/settings';
 import { useUpdateRiderSettings } from '../../src/services/queries/useSettings';
@@ -312,15 +312,19 @@ export default function LoginPage() {
             {t('auth.login.submit')}
           </Button>
 
-          {/* Why: 开发环境 mock-login 按钮，跳过密码验证直接登录骑手账号 */}
+          {/* Why: 开发环境 mock-login 按钮，跳过密码验证直接登录骑手账号。
+              模拟器代验发现收口 20261125：显式传 Test Rider userId——缺省时后端
+              恒解析 seed admin（+67099999999），骑手功能测试全错位。 */}
           {isDev && (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="[DEV] 快速登录骑手账号"
               className="mt-2 items-center"
-              onPress={() => void mockLogin()}
+              onPress={() => void mockLogin('rider', DEV_RIDER_USER_ID)}
             >
-              <Text className="text-xs text-on-surface-variant">[DEV] 快速登录骑手账号</Text>
+              <Text className="text-xs text-on-surface-variant">
+                [DEV] 快速登录骑手账号（Test Rider）
+              </Text>
             </Pressable>
           )}
         </View>

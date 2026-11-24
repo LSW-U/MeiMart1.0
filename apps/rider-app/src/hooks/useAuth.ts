@@ -47,8 +47,8 @@ export function useAuth() {
   // role: customer → 用于骑手申请（apply 要求 customer 角色）
   // role: rider → 用于骑手功能测试
   const mockLogin = useCallback(
-    async (role: 'customer' | 'rider' = 'rider') => {
-      const result = await authApi.mockLogin(role);
+    async (role: 'customer' | 'rider' = 'rider', userId?: string) => {
+      const result = await authApi.mockLogin(role, userId);
       await tokenStorage.set(result.accessToken, result.refreshToken);
 
       let rider = result.rider;
