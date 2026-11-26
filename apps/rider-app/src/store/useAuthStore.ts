@@ -26,7 +26,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     // P6-2：幂等——已 hydrate 过直接返回（防 _layout StoreInitializer + app/index + profile 三处重复调用重复拉 profile）。
     // Why：hydrate 在 StoreInitializer（root _layout）、index 跳转、profile useFocusEffect 三处被调，无幂等会并发拉 3 次 profile。
     if (useAuthStore.getState().hydrated) {
-      if (__DEV__) console.warn('[useAuthStore] hydrate already done, skip');
+      // 20261126：warn→debug——幂等守卫工作正常，warn 级在 dev 控制台刷屏（12 条），降为 debug 保留排查线索
+      if (__DEV__) console.debug('[useAuthStore] hydrate already done, skip');
       return;
     }
     try {

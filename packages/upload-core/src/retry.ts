@@ -4,7 +4,9 @@
  * 策略（方案 v2 §1 U2 拍板）：网络类错误自动重试 2 次、指数退避；业务类（4xx 校验失败）不重试。
  * 弱网（帝力 4G）大图失败率高，指数退避给基站恢复窗口；4xx 重试无意义直接提示。
  */
-import { uploadImageFile, type UploadRequest, type UploadResult } from './index';
+// 20261126 修 require cycle（web console "Require cycle: index.ts ↔ retry.ts"）：
+// 本体在 core.ts（index.ts 批B 起纯 re-export），引 index 形成环，应直引 core
+import { uploadImageFile, type UploadRequest, type UploadResult } from './core';
 import { UploadError, isRetryableKind } from './error';
 
 /** 重试参数（默认 2 次 + 1s/2s 指数退避） */

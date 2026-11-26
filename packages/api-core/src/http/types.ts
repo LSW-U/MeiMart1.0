@@ -142,6 +142,13 @@ export interface CreateApiClientOptions {
   onTokenRefreshed?: (token: string) => void | Promise<void>;
   /** true: 非 401 错误抛 ApiError（rider 现行为）；false: 透传 axios 原始 error（client 现行为，渐进迁移） */
   throwApiError?: boolean;
+  /**
+   * 20261126 骑手端心跳 401 死循环修复：无 refreshToken 时也触发 onUnauthorized。
+   * 默认 false（client 现行为不变——client 消费方零行为变更）。
+   * rider 传 true：token 失效且本地无 refreshToken（refresh 静默 null、永不登出的死态）→
+   * onUnauthorized → forceLogout 清态跳登录，替代「401 无限空转假在线」。
+   */
+  unauthorizeOnMissingRefresh?: boolean;
   /** dev 日志开关（两端均为 __DEV__，包内不感知——由端侧传入） */
   debugLog?: boolean;
   /** 测试/扩展点：透传给 axios.create（单测注入 adapter） */

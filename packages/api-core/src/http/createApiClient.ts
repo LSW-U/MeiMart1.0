@@ -35,6 +35,7 @@ export function createApiClient(options: CreateApiClientOptions): ApiClient {
     onUnauthorized,
     onTokenRefreshed,
     throwApiError = false,
+    unauthorizeOnMissingRefresh = false,
     debugLog = false,
     axiosConfig,
   } = options;
@@ -53,7 +54,13 @@ export function createApiClient(options: CreateApiClientOptions): ApiClient {
     if (refreshPromise) return refreshPromise;
     refreshPromise = (async () => {
       const refreshToken = await tokenStorage.getRefresh();
-      if (!refreshToken) return null;
+      if (!refreshToken) {
+        // 20261126 骑手端心跳 401 死循环修复（默认 false，client 行为不变）：
+        // 无 refreshToken 时 401 → refresh 静默 null → 永不触发 onUnauthorized，
+        // rider 假在线死态。rider 传 true：无凭证也是「凭证彻底失效」信号，登出接管。
+        if (unauthorizeOnMissingRefresh) onUnauthorized?.();
+        return null;
+      }
       // N-P1-1（D1 方案A）：仅网络请求在 try 内——tokenStorage.set / onTokenRefreshed
       // 等副作用移出（N-P1-2 落地后写失败本就静默），副作用抛错不得误触发 clear+登出
       let newToken: string;

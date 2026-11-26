@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 
+import { ApiError } from '../services/api';
 import { riderApi } from '@/src/services/user';
 
 /**
@@ -25,6 +26,14 @@ export function useHeartbeat(isOnline: boolean): void {
           if (!cancelled) timer = setTimeout(tick, 50_000);
         })
         .catch((e) => {
+          // 20261126 心跳 401 死循环修复：401 = token 失效（refresh 出口由 api-core
+          // unauthorizeOnMissingRefresh 接管：无 refreshToken 时直接 onUnauthorized→forceLogout，
+          // 有则单飞 refresh 后重放）。此处停摆不再 5s 重试——401 重试无意义，只会刷屏空转。
+          // 网络错/5xx 照旧快重试（S5 弱网语义保留）。
+          if (e instanceof ApiError && e.status === 401) {
+            if (__DEV__) console.warn('[heartbeat] 401, stop (auth handled by api-core)');
+            return;
+          }
           console.warn('[heartbeat] failed, retry in 5s:', e);
           if (!cancelled) timer = setTimeout(tick, 5_000);
         });

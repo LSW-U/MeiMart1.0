@@ -47,6 +47,10 @@ const client: ApiClient = createApiClient({
     authTokenMemory = token;
   },
   throwApiError: true,
+  // 20261126 心跳 401 死循环修复：token 失效且无 refreshToken 时，refresh 静默 null
+  // 永不触发 onUnauthorized → 心跳 5s 空转假在线。rider 侧开：无凭证也是「彻底失效」，
+  // 走 forceLogout 清态跳登录（client 不传此参，行为不变）。
+  unauthorizeOnMissingRefresh: true,
   debugLog: __DEV__,
 });
 

@@ -88,6 +88,36 @@ describe('isAuthEndpoint 排除（T4，验收③）', () => {
     expect(onUnauthorized).not.toHaveBeenCalled();
   });
 
+  // 20261126 骑手端心跳 401 死循环修复：无 refreshToken 时也触发 onUnauthorized（rider 独有开关）
+  it('unauthorizeOnMissingRefresh=true：无 refreshToken 的 401 触发 onUnauthorized 且不发 refresh 请求', async () => {
+    const { tokenStorage } = makeDeps();
+    const onUnauthorized = jest.fn();
+    const { api } = createApiClient({
+      baseURL: 'http://test',
+      tokenStorage,
+      onUnauthorized,
+      unauthorizeOnMissingRefresh: true,
+    });
+    mock = new AxiosMockAdapter(api);
+    // 只设 access token，不设 refreshToken（半登录态：hydrate 网络错分支遗留）
+    await tokenStorage.set('dead-access', '');
+    mock.onGet('/rider/heartbeat').reply(401, {});
+    await expect(api.get('/rider/heartbeat')).rejects.toBeTruthy();
+    expect(mock.history.post.filter((r) => r.url === '/common/auth/refresh')).toHaveLength(0);
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
+
+  it('默认（不传参）：无 refreshToken 的 401 不触发 onUnauthorized（client 现行为不变）', async () => {
+    const { tokenStorage } = makeDeps();
+    const onUnauthorized = jest.fn();
+    const { api } = createApiClient({ baseURL: 'http://test', tokenStorage, onUnauthorized });
+    mock = new AxiosMockAdapter(api);
+    await tokenStorage.set('dead-access', '');
+    mock.onGet('/x').reply(401, {});
+    await expect(api.get('/x')).rejects.toBeTruthy();
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
   it('业务端点 401 仍走 refresh 重试', async () => {
     const { tokenStorage } = makeDeps();
     const { api } = createApiClient({ baseURL: 'http://test', tokenStorage });
