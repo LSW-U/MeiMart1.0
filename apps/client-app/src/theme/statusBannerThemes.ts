@@ -64,7 +64,9 @@ export const statusBannerPalettes: Record<StatusBannerPaletteKey, StatusBannerTh
 
 // Why: status → palette key 映射（与 [id].tsx STATUS_VISUAL.palette 同源，抽此共享，
 // tracking.tsx 可按 order.status 动态取色，不再写死 pending）。
-const STATUS_TO_PALETTE: Record<OrderStatus, StatusBannerPaletteKey> = {
+// 复用批次 20261129 单源化：order-detail/shared.tsx STATUS_VISUAL.palette 改引用
+// statusPalette，新增订单状态只改本表一处（原三份并存：本表 / shared.tsx / orderStatusConfig）。
+export const statusPalette: Record<OrderStatus, StatusBannerPaletteKey> = {
   PENDING_PAYMENT: 'pending',
   PENDING_CONFIRM: 'pending',
   CONFIRMED: 'pending',
@@ -79,5 +81,5 @@ const STATUS_TO_PALETTE: Record<OrderStatus, StatusBannerPaletteKey> = {
 
 /** 按订单状态取 banner 主题（tracking / [id] 共用，避免各处写死 palette key） */
 export function getStatusBannerTheme(status: OrderStatus): StatusBannerTheme {
-  return statusBannerPalettes[STATUS_TO_PALETTE[status]];
+  return statusBannerPalettes[statusPalette[status]];
 }

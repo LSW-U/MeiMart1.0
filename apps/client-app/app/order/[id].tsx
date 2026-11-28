@@ -23,6 +23,7 @@ import {
   borderRadius,
   shadowPresets,
   statusBannerPalettes,
+  statusPalette,
 } from '@/theme';
 import { useLocalizer } from '@/i18n';
 import { SafeAreaWrapper } from '@/components/layout/SafeAreaWrapper';
@@ -89,7 +90,7 @@ export default function OrderDetailPage() {
   }
 
   const visual = STATUS_VISUAL[order.status];
-  const statusTheme = statusBannerPalettes[visual.palette];
+  const statusTheme = statusBannerPalettes[statusPalette[order.status]];
   // Why: OUT_FOR_DELIVERY 且拿到真实 ETA（DeliveryTask.estimatedArrival）→ 显示「Arriving <eta>」；
   // 否则 fallback 到 STATUS_VISUAL 配置文案（formatEta locale 映射收口在 format.ts toIntlLocale）
   const bannerValue =

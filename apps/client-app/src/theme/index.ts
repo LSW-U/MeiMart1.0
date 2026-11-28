@@ -19,6 +19,7 @@ export { gradientPresets, type GradientPreset, type GradientPresetKey } from './
 export {
   statusBannerPalettes,
   getStatusBannerTheme,
+  statusPalette,
   type StatusBannerTheme,
   type StatusBannerPaletteKey,
 } from './statusBannerThemes';
