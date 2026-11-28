@@ -232,30 +232,34 @@ export default function SettingsPage() {
             shadowPresets.sm,
           ]}
         >
-          <RowItem
-            label={t('settings.theme')}
-            icon="palette"
-            iconBg={colors.primary}
-            iconFg={colors['on-primary']}
-            textColor={colors['on-surface']}
-            subColor={colors['on-surface-variant']}
-            dividerColor={colors['outline-variant']}
-            testID="settings-theme"
-          >
-            <SegmentSwitch
-              value={themeMode}
-              options={[
-                { v: 'system', label: t('settings.themeMode.system') },
-                { v: 'light', label: t('settings.themeMode.light') },
-                { v: 'dark', label: t('settings.themeMode.dark') },
-              ]}
-              onChange={setMode}
-              color={colors.primary}
-              activeTextColor={colors['on-primary']}
+          {/* dark 验收回炉：偏好主题暂时隐藏（总指挥 20261129 指令，dark 模式验收调整期下线入口；
+              themeMode 状态/hook 保留，恢复时取消本注释块即可） */}
+          {false && (
+            <RowItem
+              label={t('settings.theme')}
+              icon="palette"
+              iconBg={colors.primary}
+              iconFg={colors['on-primary']}
+              textColor={colors['on-surface']}
               subColor={colors['on-surface-variant']}
-              activeColor={colors['surface-container-low']}
-            />
-          </RowItem>
+              dividerColor={colors['outline-variant']}
+              testID="settings-theme"
+            >
+              <SegmentSwitch
+                value={themeMode}
+                options={[
+                  { v: 'system', label: t('settings.themeMode.system') },
+                  { v: 'light', label: t('settings.themeMode.light') },
+                  { v: 'dark', label: t('settings.themeMode.dark') },
+                ]}
+                onChange={setMode}
+                color={colors.primary}
+                activeTextColor={colors['on-primary']}
+                subColor={colors['on-surface-variant']}
+                activeColor={colors['surface-container-low']}
+              />
+            </RowItem>
+          )}
           <PressableRow
             label={t('settings.language')}
             icon="language"
