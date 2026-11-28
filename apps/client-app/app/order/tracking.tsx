@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { formatDate, maskPhone, formatPrice } from '@/utils/format';
+import { deriveSubtotal } from '@/utils/orderMath';
 import { useTranslation } from 'react-i18next';
 import { useSafeBack } from '@/hooks/useSafeBack';
 import {
@@ -31,6 +32,7 @@ import { PriceText } from '@/components/ui/PriceText';
 import { TaisPattern } from '@/components/cultural/TaisPattern';
 import { StatusBadge } from '@/components/business/StatusBadge';
 import { Icon } from '@/components/ui/Icon';
+import { SummaryRow } from '@/components/ui/SummaryRow';
 import { PageSkeleton } from '@/components/feedback/PageSkeleton/PageSkeleton';
 import { ErrorState } from '@/components/feedback/ErrorState';
 import { useOrderTracking } from '@/services/queries/useTracking';
@@ -452,40 +454,22 @@ export default function DeliveryTrackingPage() {
           <View style={styles.summaryGap}>
             {/* Why: T7 更正（20261117）——后端早返回 deliveryFee/discountAmount（transformOrder 已转元），
                 P10 详情页 [id].tsx 同款四行 Summary 先例；本页补齐，撤「等后端」误判。
-                subtotal 反推 + Math.max(0) 防负（运费>商品小计的异常数据显示 0）同 [id].tsx:102-105 口径。
-                ⚠️ 反推隐含假设=契约只有 商品/折扣/运费 三项；后端若加平台费/小费等
-                第四项，此处会静默把它算进 Subtotal——届时须改用后端显式 subtotal 字段
-                （审查小改进 20261117，两侧注释互锁，[id].tsx 同款锚点） */}
-            <View style={styles.summaryRow}>
-              <Text style={[styles.bodySm, { color: colors['on-surface'] }]}>
-                {t('order.subtotal', { defaultValue: 'Subtotal' })}
-              </Text>
-              <Text style={[styles.bodySm, { color: colors['on-surface'], fontWeight: '600' }]}>
-                {formatPrice(
-                  Math.max(
-                    0,
-                    order.totalPrice + (order.discountAmount ?? 0) - (order.deliveryFee ?? 0),
-                  ),
-                )}
-              </Text>
-            </View>
-            <View style={styles.summaryRow}>
-              <Text style={[styles.bodySm, { color: colors['on-surface'] }]}>
-                {t('order.shipping', { defaultValue: 'Shipping' })}
-              </Text>
-              <Text style={[styles.bodySm, { color: colors['on-surface'], fontWeight: '600' }]}>
-                {formatPrice(order.deliveryFee ?? 0)}
-              </Text>
-            </View>
-            <View style={styles.summaryRow}>
-              <Text style={[styles.bodySm, { color: colors['on-surface'] }]}>
-                {t('order.discount', { defaultValue: 'Discount' })}
-              </Text>
-              <Text style={[styles.bodySm, { color: colors.semantic.success, fontWeight: '600' }]}>
-                {/* 批2 M3 同款：sign 档负值显示（-$x.xx），不手拼前缀 */}
-                {formatPrice(-(order.discountAmount ?? 0), 'USD', 2, { sign: true })}
-              </Text>
-            </View>
+                subtotal 反推 + 防负口径收口在 deriveSubtotal（src/utils/orderMath，
+                ⚠️ 反推假设注释随迁单源） */}
+            <SummaryRow
+              label={t('order.subtotal', { defaultValue: 'Subtotal' })}
+              value={formatPrice(deriveSubtotal(order))}
+            />
+            <SummaryRow
+              label={t('order.shipping', { defaultValue: 'Shipping' })}
+              value={formatPrice(order.deliveryFee ?? 0)}
+            />
+            <SummaryRow
+              label={t('order.discount', { defaultValue: 'Discount' })}
+              // 批2 M3 同款：sign 档负值显示（-$x.xx），不手拼前缀
+              value={formatPrice(-(order.discountAmount ?? 0), 'USD', 2, { sign: true })}
+              color={colors.semantic.success}
+            />
             <View style={[styles.totalRow, { borderTopColor: colors['outline-variant'] }]}>
               <Text style={[styles.bodyMdBold, { color: colors['on-surface'] }]}>
                 {/* 20261117 对齐批：与详情页 [id].tsx 同 key 同 defaultValue（「Total Amount」两页一致） */}

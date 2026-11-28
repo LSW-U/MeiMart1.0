@@ -12,6 +12,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeBack } from '@/hooks/useSafeBack';
 import { useTranslation } from 'react-i18next';
 import { formatDate, formatEta, maskPhone, formatPrice } from '@/utils/format';
+import { deriveSubtotal } from '@/utils/orderMath';
 import { buildTimelineSteps } from '@/utils/timeline';
 import { RiderCard, getRiderStatusTag } from '@/components/business/RiderCard';
 import {
@@ -30,6 +31,7 @@ import { ErrorState } from '@/components/feedback/ErrorState';
 import { PageSkeleton } from '@/components/feedback/PageSkeleton/PageSkeleton';
 import { StatusBadge } from '@/components/business/StatusBadge';
 import { Icon } from '@/components/ui/Icon';
+import { SummaryRow } from '@/components/ui/SummaryRow';
 import { useOrder, useCancelOrder, useDecideSuggestion } from '@/services/queries/useOrders';
 import { useOrderEta } from '@/services/queries/useOrderEta';
 import { toast } from '@/store/toastStore';
@@ -95,12 +97,10 @@ export default function OrderDetailPage() {
       ? t('order.bannerValue.arrivingEta', { eta: formatEta(eta, i18n.language) })
       : t(visual.bannerValueKey);
   // Why: P10 §8.1 D1 - 费用从 transformOrder 映射的字段读取，消除 2.0/5.0 写死（mock 无字段时降级 0）
-  // C-P3-3（批4）：Math.max(0, ...) 防负值——异常数据（运费>商品小计）时 subtotal 显示 0 而非负数
-  // ⚠️ 反推隐含假设=契约只有 商品/折扣/运费 三项；后端加第四项（平台费/小费）会静默
-  // 失真，届时改用后端显式 subtotal 字段（与 tracking.tsx:455 注释互锁，审查 20261117）
+  // subtotal 反推 + 防负口径收口在 deriveSubtotal（src/utils/orderMath，⚠️ 反推假设注释随迁）
   const shippingFee = order.deliveryFee ?? 0;
   const discount = order.discountAmount ?? 0;
-  const subtotal = Math.max(0, order.totalPrice + discount - shippingFee);
+  const subtotal = deriveSubtotal(order);
 
   const timelineSteps = buildTimelineSteps(
     order.status,
@@ -737,15 +737,6 @@ function SuggestionConfirmModal({
           </Text>
         </Pressable>
       </View>
-    </View>
-  );
-}
-
-function SummaryRow({ label, value, color }: { label: string; value: string; color: string }) {
-  return (
-    <View style={styles.summaryRow}>
-      <Text style={[styles.bodySm, { color }]}>{label}</Text>
-      <Text style={[styles.bodySm, { color, fontWeight: '600' }]}>{value}</Text>
     </View>
   );
 }
