@@ -429,6 +429,18 @@ export default function OrderDetailPage() {
             </View>
           </View>
 
+          {/* 订单备注（20261129 补全链路）：后端 remark 非空才渲染，null 不占位 */}
+          {order.remark ? (
+            <View style={styles.paymentSection}>
+              <Text style={[styles.labelCaps, { color: colors['on-surface-variant'] }]}>
+                {t('order.remarkLabel', { defaultValue: 'ORDER NOTE' }).toUpperCase()}
+              </Text>
+              <Text style={[styles.bodyMdBold, { color: colors['on-surface'] }]}>
+                {order.remark}
+              </Text>
+            </View>
+          ) : null}
+
           {/* Timeline */}
           <Timeline steps={timelineSteps} progress={timelineProgress} />
         </View>

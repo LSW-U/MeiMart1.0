@@ -7,6 +7,7 @@ import {
   Alert,
   ActivityIndicator,
   Platform,
+  TextInput,
 } from 'react-native';
 import { useRef, useEffect, useMemo, useState } from 'react';
 import { router } from 'expo-router';
@@ -159,6 +160,8 @@ export default function CheckoutPage() {
   //（白名单 SKU 集合随单提交，后端 superRefine 强校验 SPECIFY⇒白名单非空）
   const [replacementPolicy, setReplacementPolicy] = useState<'ALLOW' | 'SPECIFY' | 'NONE'>('ALLOW');
   const [allowedSkuIds, setAllowedSkuIds] = useState<string[]>([]);
+  // 订单备注（20261129 补全链路）：后端落库截断 200 字，提交时空串不传
+  const [remark, setRemark] = useState('');
   // SPECIFY 切换时初始化白名单 = 当前选中项的 skuId（自身默认可替换为同 SKU 缺货时的同款是非法的，
   // 后端会拒自指；这里给用户从购物车里挑其他品的起点——默认全不选，用户至少勾一个才能提交）
   const toggleSpecPick = (skuId: string | undefined) => {
@@ -281,6 +284,8 @@ export default function CheckoutPage() {
         payload: {
           addressId: defaultAddress.id,
           paymentMethod,
+          // 订单备注（20261129）：空串不传——后端落 null，详情页 null 不渲染
+          ...(remark.trim() ? { remark: remark.trim().slice(0, 200) } : {}),
           // 替换品批1（D9/D13）：策略随单提交；SPECIFY 带白名单，其他策略不带（后端禁传）
           ...(replacementPolicy === 'SPECIFY'
             ? { replacementPolicy: 'SPECIFY' as const, allowedReplacementSkuIds: allowedSkuIds }
@@ -720,6 +725,39 @@ export default function CheckoutPage() {
               </View>
             </View>
 
+            {/* 订单备注（20261129 补全链路：HTML 原型无此设计，新增朴素输入框，后端截断 200 字） */}
+            <View style={styles.section}>
+              <View style={styles.cardHeader}>
+                <Text style={[styles.sectionTitle, { color: colors['on-surface-variant'] }]}>
+                  {t('checkout.remark.label')}
+                </Text>
+                <Text style={[styles.paymentSubtitle, { color: colors['on-surface-variant'] }]}>
+                  {t('checkout.remark.optional')}
+                </Text>
+              </View>
+              <View
+                style={[
+                  styles.card,
+                  {
+                    backgroundColor: colors['surface-container-lowest'],
+                    borderColor: colors['outline-variant'],
+                  },
+                ]}
+              >
+                <TextInput
+                  testID="checkout-remark-input"
+                  value={remark}
+                  onChangeText={setRemark}
+                  placeholder={t('checkout.remark.placeholder')}
+                  placeholderTextColor={colors.outline}
+                  multiline
+                  maxLength={200}
+                  accessibilityLabel={t('checkout.remark.label')}
+                  style={[styles.remarkInput, { color: colors['on-surface'] }]}
+                />
+              </View>
+            </View>
+
             {/* ORDER SUMMARY 区 */}
             <View style={styles.section}>
               <Text style={[styles.sectionTitle, { color: colors['on-surface-variant'] }]}>
@@ -1102,6 +1140,13 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   replacementOptionText: { flex: 1 },
+  // 订单备注输入框（20261129）：multiline 自高，无固定行数
+  remarkInput: {
+    ...typography['body-md'],
+    minHeight: 72,
+    textAlignVertical: 'top',
+    padding: 0, // 卡片已给 padding，清 TextInput 默认内边距对齐
+  },
   specPickerBox: {
     marginTop: spacing.xs,
     paddingTop: spacing.xs,

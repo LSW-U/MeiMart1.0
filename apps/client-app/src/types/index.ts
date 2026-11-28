@@ -217,6 +217,8 @@ export interface Order {
   // + SPECIFY 白名单（仅 SPECIFY 有值）
   replacementPolicy?: 'ALLOW' | 'SPECIFY' | 'NONE' | null;
   allowedReplacementSkuIds?: string[] | null;
+  // 订单备注（20261129 补全链路）：后端落库截断 200 字，null = 未填；详情页非 null 才渲染
+  remark?: string | null;
 }
 
 export interface User {

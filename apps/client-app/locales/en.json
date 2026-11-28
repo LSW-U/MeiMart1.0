@@ -486,6 +486,7 @@
     "riderDeliveries": "{{count}} deliveries",
     "callRider": "Call rider {{name}}",
     "paymentMethodLabel": "Payment Method",
+    "remarkLabel": "Order note",
     "viewProductA11y": "View product: {{name}}",
     "bannerLabel": {
       "paymentDeadline": "Payment deadline",
@@ -902,6 +903,11 @@
       "noneDesc": "No replacement — out-of-stock items are refunded",
       "pickHint": "Pick allowed replacement items ({{count}} selected)",
       "specifyEmpty": "Pick at least one replacement item, or switch to another option"
+    },
+    "remark": {
+      "label": "Order note",
+      "placeholder": "e.g. leave at the door",
+      "optional": "(optional)"
     },
     "addressModal": {
       "title": "New address",

@@ -117,3 +117,24 @@ describe('transformOrder 费用分项（tracking Summary 数据源）', () => {
     expect(order?.totalPrice).toBe(103); // payableAmount 10300 分
   });
 });
+
+describe('transformOrder remark 透传（20261129 备注链路补全）', () => {
+  beforeEach(() => {
+    mockApiGet.mockReset();
+    mockIsMockMode = false;
+  });
+
+  it('remark 有值 → Order.remark 透传', async () => {
+    mockApiGet.mockResolvedValueOnce({
+      data: { ...baseRaw, remark: 'leave at the door' },
+    });
+    const order = await orderApi.getOrder('o1');
+    expect(order?.remark).toBe('leave at the door');
+  });
+
+  it('remark null（未填）→ Order.remark null，详情页据此不渲染', async () => {
+    mockApiGet.mockResolvedValueOnce({ data: { ...baseRaw, remark: null } });
+    const order = await orderApi.getOrder('o1');
+    expect(order?.remark).toBeNull();
+  });
+});

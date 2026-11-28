@@ -486,6 +486,7 @@
     "riderDeliveries": "entrega {{count}}",
     "callRider": "Liga ba estafeta {{name}}",
     "paymentMethodLabel": "Métodu paga",
+    "remarkLabel": "Nota pedidu",
     "viewProductA11y": "Haree produtu: {{name}}",
     "bannerLabel": {
       "paymentDeadline": "Prazu paga",
@@ -902,6 +903,11 @@
       "noneDesc": "La troka — produtu mamuk foun devolde direta",
       "pickHint": "Hili produtu troka ne'ebe autoriza ({{count}} hili tiha)",
       "specifyEmpty": "Hili minimum ida produtu troka, ka muda opseloken seluk"
+    },
+    "remark": {
+      "label": "Nota pedidu",
+      "placeholder": "Ez.: deke iha porta, la presiza kontakta",
+      "optional": "(opsional)"
     },
     "addressModal": {
       "title": "Enderesu foun",

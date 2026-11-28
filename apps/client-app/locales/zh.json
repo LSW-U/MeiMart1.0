@@ -486,6 +486,7 @@
     "riderDeliveries": "{{count}} 单",
     "callRider": "致电骑手 {{name}}",
     "paymentMethodLabel": "支付方式",
+    "remarkLabel": "订单备注",
     "viewProductA11y": "查看商品: {{name}}",
     "bannerLabel": {
       "paymentDeadline": "付款截止",
@@ -902,6 +903,11 @@
       "noneDesc": "不替换，缺货商品直接退款",
       "pickHint": "勾选允许的替换品（已选 {{count}}）",
       "specifyEmpty": "请至少勾选一个替换品，或改选其他选项"
+    },
+    "remark": {
+      "label": "订单备注",
+      "placeholder": "如：放门口即可，无需联系",
+      "optional": "（选填）"
     },
     "addressModal": {
       "title": "新增地址",

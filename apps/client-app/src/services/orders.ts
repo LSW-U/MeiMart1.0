@@ -219,6 +219,8 @@ function transformOrder(raw: OrderRaw): Order {
     // 替换品批1（2026-10-29 D9/D13）：替换策略透传（缺省降级 ALLOW，详情页/checkout 按 ALLOW 展示）
     replacementPolicy: raw.replacementPolicy ?? null,
     allowedReplacementSkuIds: raw.allowedReplacementSkuIds ?? null,
+    // 订单备注透传（20261129 补全链路：后端创建时落库 + 详情/列表接口全量返回该列，无 select 白名单断链）
+    remark: raw.remark ?? null,
   };
 }
 

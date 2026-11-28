@@ -507,6 +507,7 @@
     "riderDeliveries": "{{count}} entregas",
     "callRider": "Ligar ao estafeta {{name}}",
     "paymentMethodLabel": "Método de pagamento",
+    "remarkLabel": "Nota do pedido",
     "viewProductA11y": "Ver produto: {{name}}",
     "bannerLabel": {
       "paymentDeadline": "Prazo de pagamento",
@@ -902,6 +903,11 @@
       "noneDesc": "Sem substituição — itens esgotados são reembolsados",
       "pickHint": "Escolha itens de substituição permitidos ({{count}} selecionados)",
       "specifyEmpty": "Escolha pelo menos um item, ou mude de opção"
+    },
+    "remark": {
+      "label": "Nota do pedido",
+      "placeholder": "ex.: deixar à porta",
+      "optional": "(opcional)"
     },
     "addressModal": {
       "title": "Novo endereço",
