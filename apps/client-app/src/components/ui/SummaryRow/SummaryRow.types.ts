@@ -1,6 +1,3 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { useTheme, typography } from '@/theme';
-
 export interface SummaryRowProps {
   label: string;
   value: string;
