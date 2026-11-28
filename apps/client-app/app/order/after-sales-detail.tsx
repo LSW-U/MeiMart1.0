@@ -26,10 +26,8 @@ import type { LocalizableText } from '@/types';
 import { toast } from '@/store/toastStore';
 import { formatDate } from '@/utils/format';
 
-// 售后处理中状态色（琥珀）：HTML 用 amber-500/700，与 semantic.warning（橙）色阶不同，
-// 单点使用不立项 token，保留 hex + 豁免尾注（见 check-hardcoded-colors.sh）。
-const REFUND_STATUS_ICON = '#f59e0b'; // 原因：售后处理中琥珀图标（amber-500）
-const REFUND_STATUS_TEXT = '#b45309'; // 原因：售后处理中深琥珀文字（amber-700）
+// 售后处理中状态色（琥珀）：批2 D4 token 化——star-active/processing-amber 双套入 colors.ts，
+// 原单点豁免注释（「不立项 token 保留 hex」）由 D4 推翻，常量删除改走 token。
 
 // TODO(Commit 8): 时间轴 icon 映射在此重写（statusAppearance 已接管色块多态化）
 
@@ -210,11 +208,11 @@ export default function AfterSalesDetailPage() {
         };
       case 'PENDING':
       default:
-        // 审核中：保留琥珀色对（已豁免，#f59e0b/#b45309）
+        // 审核中：批2 D4 token 化（icon=processing-amber-icon / text=processing-amber，原 #f59e0b/#b45309 豁免撤销）
         return {
           container: colors.semantic['warning-container'],
-          iconColor: REFUND_STATUS_ICON,
-          textColor: REFUND_STATUS_TEXT,
+          iconColor: colors['processing-amber-icon'],
+          textColor: colors['processing-amber'],
           titleKey: 'afterSales.reviewingTitle',
           descKey: 'afterSales.reviewingDesc',
           stepIcon: 'visibility',
@@ -480,7 +478,7 @@ export default function AfterSalesDetailPage() {
               <Text
                 style={[
                   styles.refundPillText,
-                  { color: isCash ? REFUND_STATUS_TEXT : colors.semantic.positive },
+                  { color: isCash ? colors['processing-amber'] : colors.semantic.positive },
                 ]}
               >
                 {isCash ? t('afterSales.cashRefundPill') : t('afterSales.refundMethod')}

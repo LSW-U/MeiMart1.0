@@ -100,7 +100,7 @@ export default function SplashPage() {
           style={[styles.logoBadge, { backgroundColor: colors.primary }]}
           accessibilityLabel="Mei Mart logo"
         >
-          <Text style={styles.logoText}>M</Text>
+          <Text style={[styles.logoText, { color: colors['on-primary'] }]}>M</Text>
         </View>
         <Text style={[styles.title, { color: colors['on-surface'] }]}>Mei Mart</Text>
         <Text style={[styles.slogan, { color: colors.primary }]}>Tolu Hamutuk Sosa Fácil</Text>
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   logoText: {
-    color: '#ffffff',
+    // 批2 D9：底 = colors.primary token（logoBadge）→ 字色渲染期 inline 注入 on-primary（静态段拿不到 colors）
     // P1-24 补修（审查批B Spec-a）：'Noto Serif'（带空格）注册名不匹配——同 profile 真bug
     fontFamily: fontFamilies.serif,
     fontSize: 32,

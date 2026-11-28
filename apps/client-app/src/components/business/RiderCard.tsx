@@ -35,10 +35,9 @@ export function getRiderStatusTag(status: OrderStatus): RiderStatusTag | null {
   return null;
 }
 
-// Why: 骑手评分星标金色（HTML star gold amber-500），semantic 无对应角色，已豁免
-const STAR_COLOR = '#f59e0b';
-// 原因：callBtn 红底白字 dark 不变（colors.primary callBtn），与 STAR_COLOR 同模式抽 const
-const ON_PRIMARY = '#ffffff';
+// 批2 P2-2 收编：星标金色走 star-active token（D4 立项）。使用范围核实：仅 client-app 消费
+// （app/order/tracking.tsx，rider-app 无引用），非跨端共享件。
+// ON_PRIMARY 同批改走 colors['on-primary']（底 :135 colors.primary token，D2 字跟底走）。
 
 export function RiderCard({ rider, orderStatus }: { rider: RiderInfo; orderStatus: OrderStatus }) {
   const { colors } = useTheme();
@@ -114,7 +113,7 @@ export function RiderCard({ rider, orderStatus }: { rider: RiderInfo; orderStatu
           </Text>
         ) : null}
         <View style={styles.ratingRow}>
-          <Icon symbol="star" size={12} color={STAR_COLOR} />
+          <Icon symbol="star" size={12} color={colors['star-active']} />
           <Text style={[styles.ratingText, { color: colors['on-surface-variant'] }]}>
             {ratingText}
             {rider.totalDeliveries != null
@@ -138,7 +137,7 @@ export function RiderCard({ rider, orderStatus }: { rider: RiderInfo; orderStatu
             defaultValue: 'Call rider {{name}}',
           })}
         >
-          <Icon symbol="call" size={20} color={ON_PRIMARY} />
+          <Icon symbol="call" size={20} color={colors['on-primary']} />
         </Pressable>
       ) : null}
     </View>

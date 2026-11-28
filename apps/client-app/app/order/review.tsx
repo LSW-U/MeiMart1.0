@@ -77,8 +77,7 @@ const RATING_EMOJI = ['😞', '😕', '😐', '🙂', '😍'];
 // 原因：提交按钮固定白字。两种模式都是品牌红底，白字正确不变。
 // 批1 D2：active tab（底 :392 colors.primary token）/ submitBtn（底 :723 colors.primary token）→ 字色走 colors['on-primary']
 //   （原 ON_PRIMARY 固定白定义删除；submitText 静态段 :807 渲染期 inline 注入）
-// 上报项：reviewedBadge（:440/:807）底 = colors.semantic.positive（纯绿 token，非 primary 系）——上报归类：
-//   semantic 系 token 双主题同为深绿底（light #16a34a / dark #4ADE80），字跟底走不存在固定白例外，仍按 D2 ① 替换。
+// 批2 P2-1 收编：reviewedBadge（底 = colors.semantic.positive 纯绿 token）字色走精确 on-positive token（原暂走 on-primary）。
 
 export default function OrderReviewPage() {
   const handleBack = useSafeBack();
@@ -135,7 +134,6 @@ export default function OrderReviewPage() {
     setSelectedTags([]);
   };
   const ratingValue = useWatch({ control, name: 'rating' }) as number;
-  const STAR_ACTIVE = '#f59e0b'; // 原因：评分星标金色（HTML star gold amber-500），semantic 无对应角色
 
   // 决策 4a：星级滑动选择（PanResponder + Haptics + Animated）
   // ratingRef 存最新值避免闭包陷阱（PanResponder 回调在 event 触发时读 ref，不依赖 render 闭包）
@@ -439,8 +437,13 @@ export default function OrderReviewPage() {
                             { backgroundColor: colors.semantic.positive },
                           ]}
                         >
-                          <Icon symbol="check" size={10} color={colors['on-primary']} />
-                          <Text style={[styles.reviewedBadgeText, { color: colors['on-primary'] }]}>
+                          <Icon symbol="check" size={10} color={colors.semantic['on-positive']} />
+                          <Text
+                            style={[
+                              styles.reviewedBadgeText,
+                              { color: colors.semantic['on-positive'] },
+                            ]}
+                          >
                             {t('review.reviewedBadge')}
                           </Text>
                         </View>
@@ -521,7 +524,7 @@ export default function OrderReviewPage() {
                   <Icon
                     symbol="star_rate"
                     size={32}
-                    color={n <= ratingValue ? STAR_ACTIVE : colors['outline-variant']}
+                    color={n <= ratingValue ? colors['star-active'] : colors['outline-variant']}
                   />
                 </Animated.View>
               ))}
@@ -808,7 +811,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   reviewedBadgeText: {
-    // 批1 D2（上报项）：badge 底 = semantic.positive 纯绿 token→字跟底走（渲染期 :443 inline 注入）
+    // 批2 P2-1 收编：badge 底 = semantic.positive → 字走精确 on-positive（渲染期 inline 注入，静态段无色值）
     ...typography['label-caps'],
     fontSize: 9,
     fontWeight: '700',

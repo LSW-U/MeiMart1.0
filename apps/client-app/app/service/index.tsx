@@ -94,6 +94,7 @@ export default function CustomerServicePage() {
             <View style={styles.greetAvatarPattern} pointerEvents="none">
               <TaisPattern width={88} height={88} opacity={0.35} />
             </View>
+            {/* 批2 D7 核对：底 = greetAvatar 固定 #961813（D6 豁免，见 :328 注释）→ 白字保留 */}
             <Icon symbol="support_agent" size={22} color="#ffffff" />
           </View>
           <View style={styles.greetTextBox}>
@@ -139,6 +140,7 @@ export default function CustomerServicePage() {
                   { backgroundColor: serviceEntryThemes[sc.theme].iconBg },
                 ]}
               >
+                {/* 批2 D7 核对：底 = serviceEntryThemes iconBg 主题化固定值（非 token）→ 白字保留 */}
                 <Icon symbol={sc.icon} size={22} color="#ffffff" />
               </View>
               <Text style={[styles.shortcutLabel, { color: colors['on-surface'] }]}>
@@ -170,6 +172,7 @@ export default function CustomerServicePage() {
               <TaisPattern width={400} height={80} opacity={0.18} />
             </View>
             <View style={styles.contactMainIcon}>
+              {/* 批2 D7 核对：底 = contactMainIcon 白 22% 半透叠固定深红卡（D6 豁免）→ 白字保留 */}
               <Icon symbol="chat" size={26} color="#ffffff" />
             </View>
             <View style={styles.contactMainText}>
@@ -177,6 +180,7 @@ export default function CustomerServicePage() {
               <Text style={styles.contactMainDesc}>{t('service.contact.onlineDesc')}</Text>
             </View>
             <View style={styles.contactMainGo}>
+              {/* 批2 D7 核对：底 = 白 25% 箭头底（:455 固定半透）→ 白字保留 */}
               <Icon symbol="chevron_right" size={18} color="#ffffff" />
             </View>
           </Pressable>
@@ -440,6 +444,7 @@ const styles = StyleSheet.create({
     ...typography['body-md'],
     fontWeight: '700',
     fontSize: 15,
+    // 批2 D7 核对：底 = contactMain 固定深红（D6 豁免，:413 注释）→ 白字保留
     color: '#ffffff',
   },
   contactMainDesc: {

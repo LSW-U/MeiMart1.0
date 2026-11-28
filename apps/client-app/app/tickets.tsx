@@ -115,15 +115,20 @@ export default function TicketsPage() {
                       { backgroundColor: statusColor(item.status, colors) },
                     ]}
                   >
-                    {/* 批1 P1-2：IN_PROGRESS 底=primary token → 字跟底走 on-primary；其余分支白字豁免（见 styles.statusText 注释） */}
+                    {/* 批2 收编：字色按底分支化——IN_PROGRESS 底=primary token → on-primary；
+                        OPEN/RESOLVED 底=semantic.warning/positive 实底 → on-warning-strong/on-positive；
+                        CLOSED 底=on-surface-variant → surface（深字，批1 同 refunds 口径） */}
                     <Text
                       style={[
                         styles.statusText,
-                        // 批1 P1-2：IN_PROGRESS 底=primary token → 字跟底走；其余分支底=semantic.warning/positive/on-surface-variant
-                        //   → 保留白字豁免（semantic on-* token 批2 立项后收编）
+                        // 批2 收编+审查 P1-1：字跟底走精确 on-* token（OPEN 底=warning 实底 → on-warning-strong）
                         item.status === 'IN_PROGRESS'
                           ? { color: colors['on-primary'] }
-                          : { color: '#ffffff' },
+                          : item.status === 'OPEN'
+                            ? { color: colors.semantic['on-warning-strong'] }
+                            : item.status === 'RESOLVED'
+                              ? { color: colors.semantic['on-positive'] }
+                              : { color: colors.surface },
                       ]}
                     >
                       {t(`tickets.status.${item.status}`, { defaultValue: item.status })}
@@ -185,8 +190,8 @@ const styles = StyleSheet.create({
   },
   statusText: {
     ...typography['body-sm'],
-    // 批1 P1-2：字色分支化——IN_PROGRESS 底=colors.primary token → 字 colors['on-primary']（渲染期 :121 注入）；
-    // 其余分支底=semantic.warning/positive/on-surface-variant → 保留白字（semantic on-* token 批2 立项后收编）
+    // 批2 收编：字色按底分支化（渲染期 inline 注入，静态段无色值）——
+    // IN_PROGRESS→on-primary / OPEN→on-warning-strong / RESOLVED→on-positive / CLOSED→surface（见渲染点注释）
     fontWeight: '600',
   },
   typeText: {

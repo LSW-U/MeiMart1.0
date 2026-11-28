@@ -134,7 +134,7 @@ export default function ProfilePage() {
           <View style={[styles.userCardNew, shadowPresets.md]}>
             {/* member-banner */}
             <LinearGradient
-              colors={[colors.primary, '#b53026']} // V13：渐变终止色对齐原型 #b53026（原 #d4453a 偏亮一档）
+              colors={[colors.primary, colors['primary-container']]} // 批2：渐变终点对齐 primary-container token（原 #b53026 固定 hex，对齐漂移一档）
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.memberBanner}

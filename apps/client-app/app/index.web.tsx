@@ -59,7 +59,7 @@ export default function SplashPage() {
           style={[styles.logoBadge, { backgroundColor: colors.primary }]}
           accessibilityLabel="Mei Mart logo"
         >
-          <Text style={styles.logoText}>M</Text>
+          <Text style={[styles.logoText, { color: colors['on-primary'] }]}>M</Text>
         </View>
         <Text style={[styles.title, { color: colors['on-surface'] }]}>Mei Mart</Text>
         <Text style={[styles.slogan, { color: colors.primary }]}>Tolu Hamutuk Sosa Fácil</Text>
@@ -86,7 +86,9 @@ export default function SplashPage() {
             style={[styles.resetBtn, { backgroundColor: colors.error }]}
             accessibilityLabel={translate('common.resetApp')}
           >
-            <Text style={styles.resetText}>Reset & Go to Login</Text>
+            <Text style={[styles.resetText, { color: colors['on-error'] }]}>
+              Reset & Go to Login
+            </Text>
           </Pressable>
         )}
         <View style={styles.dotsRow}>
@@ -133,7 +135,7 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   logoText: {
-    color: '#ffffff',
+    // 批2 D2：底 = colors.primary token（logoBadge）→ 字色渲染期 inline 注入 on-primary
     // P1-24 补修（审查批B Spec-a）：'Noto Serif'（带空格）注册名不匹配——同 profile 真bug
     fontFamily: fontFamilies.serif,
     fontSize: 32,
@@ -183,7 +185,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   resetText: {
-    color: '#ffffff',
+    // 批2 D2：底 = colors.error token（resetBtn）→ 字色渲染期 inline 注入 on-error
     fontWeight: '600',
     fontSize: 14,
   },

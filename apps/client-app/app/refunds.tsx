@@ -23,10 +23,8 @@ import type { AppColors } from '@/theme';
 import { PageErrorBoundary } from '@/components/feedback/PageErrorBoundary/PageErrorBoundary';
 import { PageSkeleton } from '@/components/feedback/PageSkeleton/PageSkeleton';
 
-// 批1 P2-1（总指挥已裁决=替换）：statusText 四分支底全为 theme token → 字跟底走。
-//   PENDING/APPROVED 底=semantic.warning/positive → 先用 colors['on-primary']（light=#ffffff 等价；dark 浅底叠深红改善对比），
-//   批2 立项 on-warning/on-purpose 精确 on-* token 后收编；REJECTED 底=colors.error → colors['on-error']（token 已存在）；
-//   COMPLETED/CANCELLED 底=on-surface-variant → 字跟底走 colors.surface。
+// 批2 P2-1 收编完成：statusText 四分支底全为 theme token → 字跟底走精确 on-* token。
+//   PENDING/APPROVED → on-warning/on-positive（批2 立项完成）；REJECTED → on-error；COMPLETED/CANCELLED → surface。
 type RefundTabKey = 'all' | 'inProgress' | 'done';
 
 const REFUND_TABS: { key: RefundTabKey; labelKey: string }[] = [
@@ -58,12 +56,14 @@ function statusColor(status: string, colors: AppColors): string {
   }
 }
 
-// 批1 P2-1：字色按底分支化（底=statusColor 映射，全 token——见文件头注释）
+// 批2 P2-1 收编 + 审查 P1-1 修正：字色按底分支化，走精确 on-* token（底=statusColor 映射，全 token——见文件头注释）；
+//   PENDING 底=semantic.warning 实底 → on-warning-strong（非 on-warning，后者立项底是 warning-container）
 function statusTextColor(status: string, colors: AppColors): string {
   switch (status) {
-    case 'PENDING': // 批2 立项 on-warning 后收编
-    case 'APPROVED': // 批2 立项 on-positive 后收编
-      return colors['on-primary'];
+    case 'PENDING': // 批2 审查 P1-1：底=semantic.warning 实底 → 用实底档 on-warning-strong（on-warning 立项底是 container）
+      return colors.semantic['on-warning-strong'];
+    case 'APPROVED':
+      return colors.semantic['on-positive'];
     case 'REJECTED':
       return colors['on-error'];
     case 'COMPLETED':
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.md,
   },
   statusText: {
-    // 批1 P2-1：字色按底分支化，渲染期 :199 statusTextColor() inline 注入（见文件头注释）
+    // 批2 P2-1 收编：字色按底分支化，渲染期 :199 statusTextColor() inline 注入（见文件头注释）
     ...typography['label-caps'],
     fontSize: 10,
     fontWeight: '700',

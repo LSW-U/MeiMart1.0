@@ -31,6 +31,10 @@ type SemanticColors = {
   /** 折扣 / 省钱 / 安全支付提示（纯绿 green-600，区别于 emerald 系 success） */
   positive: string;
   'positive-container': string;
+  /** 批2 P2-1 收编：positive 浅容器/纯绿底上的前景文字（light 白（与 on-primary 同值，双主题自洽）；dark 深字保证对比） */
+  'on-positive': string;
+  /** 批2 审查 P1-1：warning 实底（semantic.warning 非 container）上的前景文字——on-warning 立项底是 container（深棕），叠实底 dark 浅橙需深字 */
+  'on-warning-strong': string;
 };
 
 /**
@@ -115,6 +119,12 @@ export type AppColors = {
   scrim: string;
   /** 批1：图片叠层遮罩（hero/member banner 等 token 底上的半透明黑，light 档/dark 加深保证对比） */
   overlay: string;
+  /** 批2 D4：评分星标金色（amber-500；dark 提亮） */
+  'star-active': string;
+  /** 批2 D4：售后处理中深琥珀文字（amber-700；dark 提亮） */
+  'processing-amber': string;
+  /** 批2 D4：售后处理中琥珀图标（amber-500；dark 提亮） */
+  'processing-amber-icon': string;
   cultural: CulturalColors;
   semantic: SemanticColors;
   onboarding: OnboardingColors;
@@ -182,6 +192,10 @@ export const lightColors: AppColors = {
   scrim: 'rgba(0,0,0,0.5)',
   // 批1：图片叠层遮罩 light 档。分工：scrim=弹层遮罩单档（P2-32）；overlay=图片与 token 底叠层双主题（light 0.45 / dark 0.6）
   overlay: 'rgba(0,0,0,0.45)',
+  // 批2 D4：琥珀系（星标评分 / 售后处理中）
+  'star-active': '#f59e0b',
+  'processing-amber': '#b45309',
+  'processing-amber-icon': '#f59e0b',
 
   // 文化装饰色（非配置内联色值）
   cultural: {
@@ -204,6 +218,9 @@ export const lightColors: AppColors = {
     'warning-container': '#fef3c7',
     // P0-4：白×橙/浅底组合清零——pill 前景走 on-warning，徽章底走 badge-*（dark 取值见下）
     'on-warning': '#7a3d00',
+    // 批2 审查 P1-1：on-warning 立项底是 warning-container（深棕），叠 warning 实底（dark #FFB74D 浅橙）时
+    //   #fde68a ≈1.4:1 不可读——补 on-warning-strong（实底用深字档）：light 与 on-warning 同值，dark 深棕
+    'on-warning-strong': '#7a3d00',
     'badge-success': '#047857',
     'badge-warning': '#B45309',
     error: '#C62828',
@@ -211,6 +228,8 @@ export const lightColors: AppColors = {
     // 折扣 / 省钱 / 安全支付（green-600/50，纯绿，与 emerald 系 success 区分）
     positive: '#16a34a',
     'positive-container': '#f0fdf4',
+    // 批2 P2-1 收编：light 正绿底白字（与批1 on-primary 同值，渲染等价）
+    'on-positive': '#ffffff',
   },
 
   // 引导页专属（Stitch「Modern Timorese Heritage」深红暖调，仅 onboarding 页采用；
@@ -299,6 +318,10 @@ export const darkColors: AppColors = {
   scrim: 'rgba(0,0,0,0.5)',
   // 批1：图片叠层遮罩 dark 档（加深保证叠 token 底对比）
   overlay: 'rgba(0,0,0,0.6)',
+  // 批2 D4：琥珀系 dark 提亮
+  'star-active': '#fbbf24',
+  'processing-amber': '#fbbf24',
+  'processing-amber-icon': '#fbbf24',
 
   // 文化装饰色（暗色版调整亮度）
   cultural: {
@@ -321,12 +344,16 @@ export const darkColors: AppColors = {
     'warning-container': '#78350f',
     // P0-4 dark：on-warning 浅琥珀 on #78350f ≈7:1；badge-* 复用亮色配 on-primary(#690005) 深字
     'on-warning': '#fde68a',
+    // 批2 审查 P1-1：on-warning-strong 实底档（dark #FFB74D 浅橙底配深棕字 ≈6:1）
+    'on-warning-strong': '#7a3d00',
     'badge-success': '#34D399',
     'badge-warning': '#FFB74D',
     error: '#EF9A9A',
     'error-container': '#7f1d1d',
     positive: '#4ADE80',
     'positive-container': '#052e16',
+    // 批2 P2-1 收编：dark 浅绿底深字（对比保证）
+    'on-positive': '#052e16',
   },
 
   // 引导页专属：dark 模式本批维持 light 视觉（规格 §三），与 light 同值
