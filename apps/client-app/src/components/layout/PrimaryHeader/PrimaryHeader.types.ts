@@ -18,5 +18,10 @@ export interface PrimaryHeaderProps {
    * profile/edit 等表单页需要标题对屏幕居中时传 true
    */
   centerTitle?: boolean;
+  /**
+   * Tais 纹样不透明度（默认 0.2）。product/list、product/history 等内容页副本
+   * 原用 0.1 淡纹（复用批次 20261129 收编时保留原视觉）
+   */
+  patternOpacity?: number;
   testID?: string;
 }

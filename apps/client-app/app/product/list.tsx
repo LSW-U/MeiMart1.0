@@ -3,15 +3,13 @@ import { useCallback } from 'react';
 import { StyleSheet, View, Text, Pressable, ScrollView } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { useSafeBack } from '@/hooks/useSafeBack';
 import { useTheme, spacing, layout, typography } from '@/theme';
 import { SafeAreaWrapper } from '@/components/layout/SafeAreaWrapper';
+import { PrimaryHeader } from '@/components/layout/PrimaryHeader';
 import { StatusBarConfig } from '@/components/layout/StatusBar';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { PageSkeleton } from '@/components/feedback/PageSkeleton/PageSkeleton';
 import { ErrorState } from '@/components/feedback/ErrorState';
-import { TaisPattern } from '@/components/cultural/TaisPattern';
-import { Icon } from '@/components/ui/Icon';
 import { HorizontalProductCard } from '@/components/business/HorizontalProductCard/HorizontalProductCard';
 import { useCategories } from '@/services/queries/useCatalog';
 import { useProductsByCategory, useProducts } from '@/services/queries/useProducts';
@@ -103,7 +101,7 @@ export default function ProductListPage() {
         style={{ backgroundColor: colors.background, flex: 1 }}
       >
         <StatusBarConfig />
-        <Header title={headerTitle} />
+        <PrimaryHeader title={headerTitle} showBack patternOpacity={0.1} />
         {/* 批2 阶段2（D8 审计）：loading 遮罩换 PageSkeleton(list)，只换组件不动结构 */}
         <PageSkeleton variant="list" rows={6} />
       </SafeAreaWrapper>
@@ -117,7 +115,7 @@ export default function ProductListPage() {
         style={{ backgroundColor: colors.background, flex: 1 }}
       >
         <StatusBarConfig />
-        <Header title={headerTitle} />
+        <PrimaryHeader title={headerTitle} showBack patternOpacity={0.1} />
         <ErrorState message={t('errors.products', { defaultValue: 'Failed to load products' })} />
       </SafeAreaWrapper>
     );
@@ -130,7 +128,7 @@ export default function ProductListPage() {
         style={{ backgroundColor: colors.background, flex: 1 }}
       >
         <StatusBarConfig />
-        <Header title={headerTitle} />
+        <PrimaryHeader title={headerTitle} showBack patternOpacity={0.1} />
         <EmptyState
           title={t('product.noProducts', { defaultValue: 'No products' })}
           description={t('product.noProductsDesc', {
@@ -148,7 +146,7 @@ export default function ProductListPage() {
       style={{ backgroundColor: colors.background, flex: 1 }}
     >
       <StatusBarConfig />
-      <Header title={headerTitle} />
+      <PrimaryHeader title={headerTitle} showBack patternOpacity={0.1} />
 
       {/* Category Bar 横滑分类 */}
       <View
@@ -224,75 +222,7 @@ export default function ProductListPage() {
   );
 }
 
-// Primary tais-pattern Header（HTML 第 135 行）
-function Header({ title }: { title: string }) {
-  const { colors } = useTheme();
-  const { t } = useTranslation();
-  const handleBack = useSafeBack();
-  return (
-    <View style={[styles.header, { backgroundColor: colors.primary }]}>
-      <View style={styles.headerPattern} pointerEvents="none">
-        <TaisPattern width={390} height={56} opacity={0.1} />
-      </View>
-      <View style={styles.headerRow}>
-        <Pressable
-          onPress={handleBack}
-          hitSlop={8}
-          style={styles.headerBtn}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
-        >
-          <Icon symbol="arrow_back" size={24} color={colors['on-primary']} />
-        </Pressable>
-        <Text
-          style={[styles.headerTitle, { color: colors['on-primary'] }]}
-          accessibilityRole="header"
-          numberOfLines={1}
-        >
-          {title}
-        </Text>
-        <View style={styles.headerRightPlaceholder} />
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  header: {
-    height: 56,
-    position: 'relative',
-    overflow: 'hidden',
-    paddingHorizontal: layout['container-margin'],
-    justifyContent: 'center',
-  },
-  headerPattern: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  headerBtn: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitle: {
-    ...typography.h3,
-    flex: 1,
-    textAlign: 'center',
-    // 批1 D2：header token 底→字跟底走（渲染期 :242 inline 注入）
-    fontWeight: '600',
-  },
-  headerRightPlaceholder: {
-    width: 40,
-  },
   categoryBar: {
     paddingVertical: spacing.sm,
     paddingHorizontal: layout['container-margin'],

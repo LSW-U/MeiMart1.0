@@ -15,6 +15,7 @@ export function PrimaryHeader({
   locationLabel,
   onLocationPress,
   centerTitle = false,
+  patternOpacity = 0.2,
   testID,
 }: PrimaryHeaderProps) {
   const { colors } = useTheme();
@@ -28,7 +29,7 @@ export function PrimaryHeader({
     >
       {/* tais-pattern 纹样背景（HTML 的 opacity-20） */}
       <View style={styles.bgPattern} pointerEvents="none">
-        <TaisPattern width={400} height={120} opacity={0.2} />
+        <TaisPattern width={400} height={120} opacity={patternOpacity} />
       </View>
 
       <View style={styles.row}>

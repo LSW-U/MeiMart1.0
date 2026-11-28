@@ -11,16 +11,15 @@
 //   已下架/404 自然丢弃；可清空。后端做浏览历史端点后数据源平替。
 import { useCallback, useState } from 'react';
 import { StyleSheet, View, Text, ScrollView, Pressable } from 'react-native';
-import { useSafeBack } from '@/hooks/useSafeBack';
 import { useBrowseHistory } from '@/hooks/useBrowseHistory';
 import { useTranslation } from 'react-i18next';
 import { useTheme, spacing, layout, typography, borderRadius } from '@/theme';
 import { SafeAreaWrapper } from '@/components/layout/SafeAreaWrapper';
+import { PrimaryHeader } from '@/components/layout/PrimaryHeader';
 import { StatusBarConfig } from '@/components/layout/StatusBar';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { PageSkeleton } from '@/components/feedback/PageSkeleton/PageSkeleton';
 import { ErrorState } from '@/components/feedback/ErrorState';
-import { TaisPattern } from '@/components/cultural/TaisPattern';
 import { Icon } from '@/components/ui/Icon';
 import { HorizontalProductCard } from '@/components/business/HorizontalProductCard/HorizontalProductCard';
 import { useBuyAgain, useProductsByIds } from '@/services/queries/useProducts';
@@ -173,7 +172,7 @@ export default function ProductHistoryPage() {
           style={{ backgroundColor: colors.background, flex: 1 }}
         >
           <StatusBarConfig />
-          <Header title={headerTitle} />
+          <PrimaryHeader title={headerTitle} showBack patternOpacity={0.1} />
           <TabBar tabs={TABS} active={active} onChange={setActive} />
           {/* 批2 阶段2（D8 审计）：loading 遮罩换 PageSkeleton(grid)，只换组件不动结构 */}
           <PageSkeleton variant="grid" />
@@ -187,7 +186,7 @@ export default function ProductHistoryPage() {
           style={{ backgroundColor: colors.background, flex: 1 }}
         >
           <StatusBarConfig />
-          <Header title={headerTitle} />
+          <PrimaryHeader title={headerTitle} showBack patternOpacity={0.1} />
           <TabBar tabs={TABS} active={active} onChange={setActive} />
           <ErrorState
             message={t('errors.products', { defaultValue: 'Failed to load products' })}
@@ -205,7 +204,7 @@ export default function ProductHistoryPage() {
           style={{ backgroundColor: colors.background, flex: 1 }}
         >
           <StatusBarConfig />
-          <Header title={headerTitle} />
+          <PrimaryHeader title={headerTitle} showBack patternOpacity={0.1} />
           <TabBar tabs={TABS} active={active} onChange={setActive} />
           <EmptyState
             title={t('home.frequentlyBoughtEmpty')}
@@ -227,7 +226,7 @@ export default function ProductHistoryPage() {
         style={{ backgroundColor: colors.background, flex: 1 }}
       >
         <StatusBarConfig />
-        <Header title={headerTitle} />
+        <PrimaryHeader title={headerTitle} showBack patternOpacity={0.1} />
         <TabBar tabs={TABS} active={active} onChange={setActive} />
         <ScrollView
           style={{ flex: 1 }}
@@ -281,7 +280,7 @@ export default function ProductHistoryPage() {
       style={{ backgroundColor: colors.background, flex: 1 }}
     >
       <StatusBarConfig />
-      <Header title={headerTitle} />
+      <PrimaryHeader title={headerTitle} showBack patternOpacity={0.1} />
       <TabBar tabs={TABS} active={active} onChange={setActive} />
       {viewedError ? (
         <ErrorState
@@ -397,72 +396,7 @@ function TabBar({
   );
 }
 
-// Primary tais-pattern Header（product/list 同款）
-function Header({ title }: { title: string }) {
-  const { colors } = useTheme();
-  const { t } = useTranslation();
-  const handleBack = useSafeBack();
-  return (
-    <View style={[styles.header, { backgroundColor: colors.primary }]}>
-      <View style={styles.headerPattern} pointerEvents="none">
-        <TaisPattern width={390} height={56} opacity={0.1} />
-      </View>
-      <View style={styles.headerRow}>
-        <Pressable
-          onPress={handleBack}
-          hitSlop={8}
-          style={styles.headerBtn}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
-        >
-          <Icon symbol="arrow_back" size={24} color={colors['on-primary']} />
-        </Pressable>
-        <Text
-          style={[styles.headerTitle, { color: colors['on-primary'] }]}
-          accessibilityRole="header"
-          numberOfLines={1}
-        >
-          {title}
-        </Text>
-        <View style={styles.headerRightPlaceholder} />
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  header: {
-    // 原型 .header（primary 红底 + tais 纹理 10%）
-  },
-  headerPattern: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    overflow: 'hidden',
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: 56,
-    paddingHorizontal: layout['container-margin'],
-  },
-  headerBtn: {
-    width: 40,
-    height: 40,
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-  },
-  headerTitle: {
-    ...typography.h3,
-    // 批1 D2：header token 底→字跟底走（渲染期 :420 inline 注入）
-    flex: 1,
-    textAlign: 'center',
-  },
-  headerRightPlaceholder: {
-    width: 40,
-  },
   tabRow: {
     flexDirection: 'row',
     borderBottomWidth: StyleSheet.hairlineWidth,
