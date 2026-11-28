@@ -32,8 +32,8 @@ import { resolveBadges } from '@/utils/resolveBadges';
 import { router } from 'expo-router';
 import type { Product } from '@/types';
 
-// 红底白字固定（header primary 底），dark 不变（同 product/list ON_PRIMARY 模式）
-const ON_PRIMARY = '#ffffff';
+// 批1 D2：一键加购钮（底 :247 colors.primary token）/ Header（底 :406 colors.primary token）
+//   → 字色走 colors['on-primary']（原 ON_PRIMARY 固定白定义删除；headerTitle 静态段 :455 渲染期 inline 注入）
 // 清单页一次拉全：buy-again 后端上限 20，取满即「全览」
 const BUY_AGAIN_PAGE_LIMIT = 20;
 
@@ -252,8 +252,8 @@ export default function ProductHistoryPage() {
             accessibilityLabel={t('home.bundleAddAll', { defaultValue: 'Add all to cart' })}
             accessibilityState={{ disabled: batchPending }}
           >
-            <Icon symbol="add_shopping_cart" size={18} color={ON_PRIMARY} />
-            <Text style={[styles.addAllText, { color: ON_PRIMARY }]}>
+            <Icon symbol="add_shopping_cart" size={18} color={colors['on-primary']} />
+            <Text style={[styles.addAllText, { color: colors['on-primary'] }]}>
               {t('home.bundleAddAll', { defaultValue: 'Add all to cart' })}
             </Text>
           </Pressable>
@@ -415,9 +415,13 @@ function Header({ title }: { title: string }) {
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
         >
-          <Icon symbol="arrow_back" size={24} color={ON_PRIMARY} />
+          <Icon symbol="arrow_back" size={24} color={colors['on-primary']} />
         </Pressable>
-        <Text style={styles.headerTitle} accessibilityRole="header" numberOfLines={1}>
+        <Text
+          style={[styles.headerTitle, { color: colors['on-primary'] }]}
+          accessibilityRole="header"
+          numberOfLines={1}
+        >
           {title}
         </Text>
         <View style={styles.headerRightPlaceholder} />
@@ -452,7 +456,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typography.h3,
-    color: ON_PRIMARY,
+    // 批1 D2：header token 底→字跟底走（渲染期 :420 inline 注入）
     flex: 1,
     textAlign: 'center',
   },

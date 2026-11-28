@@ -26,8 +26,8 @@ import type { Product } from '@/types';
 // sentinel 常量：内部逻辑匹配用（switchCategory/active），不直接显示
 //   显示/a11y 时走 t('common.all')；用 '__ALL__' 避免与真实分类名冲突
 const ALL_CATEGORY = '__ALL__';
-// 原因：红底白字固定，dark 不变（同 ON_PRIMARY 模式，对齐 HorizontalProductCard/P6/P7）
-const ON_PRIMARY = '#ffffff';
+// 批1 D2：分类 pill active（底 :178 colors.primary token）/ Header（底 :230 colors.primary token）
+//   → 字色走 colors['on-primary']（原 ON_PRIMARY 固定白定义删除；headerTitle 静态段 :283 渲染期 inline 注入）
 
 export default function ProductListPage() {
   const { colors } = useTheme();
@@ -188,7 +188,10 @@ export default function ProductListPage() {
                   }
                 >
                   <Text
-                    style={[styles.categoryText, { color: active ? ON_PRIMARY : colors.primary }]}
+                    style={[
+                      styles.categoryText,
+                      { color: active ? colors['on-primary'] : colors.primary },
+                    ]}
                   >
                     {label}
                   </Text>
@@ -239,9 +242,13 @@ function Header({ title }: { title: string }) {
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
         >
-          <Icon symbol="arrow_back" size={24} color={ON_PRIMARY} />
+          <Icon symbol="arrow_back" size={24} color={colors['on-primary']} />
         </Pressable>
-        <Text style={styles.headerTitle} accessibilityRole="header" numberOfLines={1}>
+        <Text
+          style={[styles.headerTitle, { color: colors['on-primary'] }]}
+          accessibilityRole="header"
+          numberOfLines={1}
+        >
           {title}
         </Text>
         <View style={styles.headerRightPlaceholder} />
@@ -280,7 +287,7 @@ const styles = StyleSheet.create({
     ...typography.h3,
     flex: 1,
     textAlign: 'center',
-    color: ON_PRIMARY,
+    // 批1 D2：header token 底→字跟底走（渲染期 :242 inline 注入）
     fontWeight: '600',
   },
   headerRightPlaceholder: {

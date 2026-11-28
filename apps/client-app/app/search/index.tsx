@@ -38,9 +38,11 @@ import type { Product } from '@/types';
 import { useTranslation } from 'react-i18next';
 import { useLocalizer } from '@/i18n';
 
-// Why: 红底白字固定（header primary 底 + Filter Tag active 底 + 热搜榜 rank 1/2），dark 不变
-//   同 home.tsx ON_PRIMARY 模式（P6 审查 Q1），不用 colors['on-primary']（dark 翻 #690005 裂色）
-const ON_PRIMARY = '#ffffff';
+// 批1 D2：header（:271 headerBg 底 colors.primary token）/ Filter Tag active（:342 底 colors.primary token）
+//   → 消费点字色走 colors['on-primary']（原 ON_PRIMARY 固定白定义删除）
+//   热搜榜 rank1/2（:194/:195 底 = colors.primary/primary-container token）→ fg 同走 colors['on-primary']
+//   rank3 ON_AMBER（D3，底 = colors.cultural.amber 固定文化色）保留黑字不动 —— 上报项：rank1/2 底为 token，
+//     与原「dark 不变」注释口径不符，按 D2 ① 替换后 rank3 例外口径与 rank1/2 不再同批，已上报。
 // Why: 金底黑字固定（热搜榜 rank 3 amber 底），dark 不变（同 home.tsx ON_AMBER 模式）
 const ON_AMBER = '#000000';
 
@@ -189,8 +191,8 @@ export default function SearchIndexPage() {
     .map((item) => ({ word: item.word, searchCount: item.searchCount }));
   // Why: P7 决策 3-B - 热搜榜排名配色（1 红 / 2 中红 / 3 金 / 4+ 灰，对齐 HTML 原型 .hot-num.n1-n5）
   const rankColors = [
-    { bg: colors.primary, fg: ON_PRIMARY },
-    { bg: colors['primary-container'], fg: ON_PRIMARY },
+    { bg: colors.primary, fg: colors['on-primary'] },
+    { bg: colors['primary-container'], fg: colors['on-primary'] },
     { bg: colors.cultural.amber, fg: ON_AMBER },
     { bg: colors['secondary-container'], fg: colors['on-secondary-container'] },
   ];
@@ -281,7 +283,7 @@ export default function SearchIndexPage() {
                 accessibilityRole="button"
                 accessibilityLabel={t('common.goBack')}
               >
-                <Icon symbol="arrow_back" size={24} color={ON_PRIMARY} />
+                <Icon symbol="arrow_back" size={24} color={colors['on-primary']} />
               </Pressable>
               <View style={styles.searchBarInline}>
                 <SearchBar
@@ -307,7 +309,7 @@ export default function SearchIndexPage() {
                 {/* P8 复刻 results 顶部：删客服，只留购物车——P1-21 收敛 CartIconButton（error 红角标） */}
                 <CartIconButton
                   count={cartCount}
-                  iconColor={ON_PRIMARY}
+                  iconColor={colors['on-primary']}
                   onPress={() => router.push('/cart')}
                   accessibilityLabel={t('cart.a11y.itemCount', { count: cartCount })}
                   style={styles.toolbarBtn}
@@ -351,7 +353,7 @@ export default function SearchIndexPage() {
                       <Text
                         style={[
                           styles.filterTagText,
-                          { color: active ? ON_PRIMARY : colors.primary },
+                          { color: active ? colors['on-primary'] : colors.primary },
                         ]}
                       >
                         {label}

@@ -45,8 +45,9 @@ import { dedupeById } from '@/utils/dedupeById';
 import { PageErrorBoundary } from '@/components/feedback/PageErrorBoundary/PageErrorBoundary';
 import { PageSkeleton } from '@/components/feedback/PageSkeleton/PageSkeleton';
 
-// Why: error/primary 底白字（ON_PRIMARY 模式，dark 不变；与 P10/P11 现状一致，待统一抽到 theme）
-const ON_PRIMARY = '#ffffff';
+// 批1 D2：PrimaryHeader rightActions（底 = colors.primary token，PrimaryHeader:29）→ 字色走 colors['on-primary']
+//   （原 ON_PRIMARY 固定白定义删除；headerActionText 静态段 :551 渲染期 inline 注入）
+//   上报项：tabBadge 底含 colors.error（:382 isActive ? primary : error）——error 系另走 colors['on-error'] 先例（:383 F3 已用），本批 tabBadge 字色不动。
 
 export default function OrdersPage() {
   const { colors } = useTheme();
@@ -291,7 +292,7 @@ export default function OrdersPage() {
                 accessibilityLabel={t('common.cancel')}
                 testID="orders-exit-select"
               >
-                <Text style={[styles.headerActionText, { color: ON_PRIMARY }]}>
+                <Text style={[styles.headerActionText, { color: colors['on-primary'] }]}>
                   {t('common.cancel')}
                 </Text>
               </Pressable>
@@ -304,7 +305,7 @@ export default function OrdersPage() {
                   accessibilityLabel={t('order.a11y.manage')}
                   testID="orders-manage"
                 >
-                  <Text style={[styles.headerActionText, { color: ON_PRIMARY }]}>
+                  <Text style={[styles.headerActionText, { color: colors['on-primary'] }]}>
                     {t('order.manage')}
                   </Text>
                 </Pressable>
@@ -316,7 +317,7 @@ export default function OrdersPage() {
                   accessibilityLabel={t('profile.help')}
                   testID="orders-help"
                 >
-                  <Icon symbol="support_agent" size={24} color={ON_PRIMARY} />
+                  <Icon symbol="support_agent" size={24} color={colors['on-primary']} />
                 </Pressable>
               </>
             )
@@ -525,8 +526,9 @@ export default function OrdersPage() {
               }
               testID="orders-batch-delete"
             >
-              <Icon symbol="delete" size={18} color={colors['on-primary']} />
-              <Text style={[styles.manageBarDeleteText, { color: colors['on-primary'] }]}>
+              {/* 批1 D2：底 :515 colors.error token→字跟底走（原误走 on-primary） */}
+              <Icon symbol="delete" size={18} color={colors['on-error']} />
+              <Text style={[styles.manageBarDeleteText, { color: colors['on-error'] }]}>
                 {t('common.delete')} ({selected.size})
               </Text>
             </Pressable>
@@ -548,7 +550,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerActionText: {
-    // Why: ON_PRIMARY 运行时注入（header 红底白字，styles 模块级拿不到 colors）
+    // 批1 D2：字色走 colors['on-primary']——渲染期 :294/:307 inline 注入（先例即本 key 原注释）
     ...typography['label-caps'],
     fontWeight: '700',
     fontSize: 13,
@@ -584,7 +586,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   manageBarDeleteText: {
-    // Why: on-primary 运行时注入（error 红底白字，同上）
+    // 批1 D2：底 = colors.error token（:515）→字色走 colors['on-error']（渲染期 :530 inline 注入）
     ...typography['label-caps'],
     fontWeight: '700',
     fontSize: 12,

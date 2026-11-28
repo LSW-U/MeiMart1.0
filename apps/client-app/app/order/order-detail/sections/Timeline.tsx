@@ -1,10 +1,10 @@
 // Custom Timeline（HTML 原型 B 方案：rail + fill 进度条 + node-head/desc + active 光晕）
 // 批5 拆分：从 app/order/[id].tsx 原样搬移，行为零变更
+// 批1 D2：done dot 叠 primary token 底→check 字色 colors['on-primary']（原 ON_PRIMARY 定义删除）
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme, spacing, typography } from '@/theme';
 import { Icon } from '@/components/ui/Icon';
 import type { TimelineStepData } from '@/utils/timeline';
-import { ON_PRIMARY } from '../shared';
 
 export function Timeline({
   steps,
@@ -57,7 +57,7 @@ export function Timeline({
               ]}
             >
               {isCompleted ? (
-                <Icon symbol="check" size={10} color={ON_PRIMARY} />
+                <Icon symbol="check" size={10} color={colors['on-primary']} />
               ) : isActive && step.icon ? (
                 <Icon symbol={step.icon} size={12} color={colors.primary} />
               ) : null}

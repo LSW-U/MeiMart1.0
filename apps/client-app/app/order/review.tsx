@@ -75,8 +75,10 @@ const RATING_KEYS = [
 const RATING_EMOJI = ['😞', '😕', '😐', '🙂', '😍'];
 
 // 原因：提交按钮固定白字。两种模式都是品牌红底，白字正确不变。
-// 不可用 colors['on-primary']：dark 模式下翻为暗红，叠红底会裂色（同 cart.tsx ON_PRIMARY / P2）。
-const ON_PRIMARY = '#ffffff';
+// 批1 D2：active tab（底 :392 colors.primary token）/ submitBtn（底 :723 colors.primary token）→ 字色走 colors['on-primary']
+//   （原 ON_PRIMARY 固定白定义删除；submitText 静态段 :807 渲染期 inline 注入）
+// 上报项：reviewedBadge（:440/:807）底 = colors.semantic.positive（纯绿 token，非 primary 系）——上报归类：
+//   semantic 系 token 双主题同为深绿底（light #16a34a / dark #4ADE80），字跟底走不存在固定白例外，仍按 D2 ① 替换。
 
 export default function OrderReviewPage() {
   const handleBack = useSafeBack();
@@ -422,7 +424,7 @@ export default function OrderReviewPage() {
                             color: reviewed
                               ? colors['on-surface-variant']
                               : active
-                                ? ON_PRIMARY
+                                ? colors['on-primary']
                                 : colors['on-surface-variant'],
                           },
                         ]}
@@ -437,8 +439,10 @@ export default function OrderReviewPage() {
                             { backgroundColor: colors.semantic.positive },
                           ]}
                         >
-                          <Icon symbol="check" size={10} color={ON_PRIMARY} />
-                          <Text style={styles.reviewedBadgeText}>{t('review.reviewedBadge')}</Text>
+                          <Icon symbol="check" size={10} color={colors['on-primary']} />
+                          <Text style={[styles.reviewedBadgeText, { color: colors['on-primary'] }]}>
+                            {t('review.reviewedBadge')}
+                          </Text>
                         </View>
                       )}
                     </Pressable>
@@ -733,10 +737,10 @@ export default function OrderReviewPage() {
         >
           <View style={styles.submitContent}>
             {submitReviewMutation.isPending && (
-              <ActivityIndicator size="small" color={ON_PRIMARY} />
+              <ActivityIndicator size="small" color={colors['on-primary']} />
             )}
-            {/* 决策 8（Commit 2 TODO 实现）：两种态统一 ON_PRIMARY，不再 isPending 条件 */}
-            <Text style={[styles.submitText, { color: ON_PRIMARY }]}>
+            {/* 决策 8（Commit 2 TODO 实现）：两种态统一 on-primary，不再 isPending 条件（批1 D2） */}
+            <Text style={[styles.submitText, { color: colors['on-primary'] }]}>
               {submitReviewMutation.isPending ? t('review.submitting') : t('review.submit')}
             </Text>
           </View>
@@ -804,7 +808,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   reviewedBadgeText: {
-    color: ON_PRIMARY,
+    // 批1 D2（上报项）：badge 底 = semantic.positive 纯绿 token→字跟底走（渲染期 :443 inline 注入）
     ...typography['label-caps'],
     fontSize: 9,
     fontWeight: '700',
@@ -1000,7 +1004,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   submitText: {
-    // color 由 JSX inline 设为 ON_PRIMARY（决策 6/8 统一两种态，不再 isPending 条件）
+    // color 由 JSX inline 设为 on-primary（决策 6/8 统一两种态，不再 isPending 条件；批1 D2）
     ...typography['label-caps'],
     fontWeight: '700',
     fontSize: 14,

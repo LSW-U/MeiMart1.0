@@ -62,8 +62,8 @@ import { useCart, useAddToCart } from '@/services/queries/useCart';
 import { useDebounce } from '@/hooks/useDebounce';
 import type { Product } from '@/types';
 
-// P8 审查 Q1: 红底白字/白图标固定（header primary 底），dark 不变（同 P6/P7 ON_PRIMARY 模式）
-const ON_PRIMARY = '#ffffff';
+// 批1 D2：header 底 = colors.primary token（:604 View bg）→ 消费点字色走 colors['on-primary']
+//   （原 ON_PRIMARY 固定白定义删除；原「dark 不变」注释口径由 D2 推翻）
 
 // P8-2 i18n：排序 value(labelKey) 分离。key 传后端 sortBy，labelKey 走 t()。
 // all 复用 common.all，不新增 search.sort.all（避免重复 key）。
@@ -616,7 +616,7 @@ function Header({
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
         >
-          <Icon symbol="arrow_back" size={24} color={ON_PRIMARY} />
+          <Icon symbol="arrow_back" size={24} color={colors['on-primary']} />
         </Pressable>
 
         {/* P8-7: 可编辑搜索框（SearchBar + 麦克风，同 P7），提交触发 setParams 刷新当前页 */}
@@ -639,7 +639,7 @@ function Header({
         {/* 购物车 + 角标——P1-21 收敛 CartIconButton（原自绘白底红边角标废弃，统一 error 红 Badge） */}
         <CartIconButton
           count={cartCount}
-          iconColor={ON_PRIMARY}
+          iconColor={colors['on-primary']}
           onPress={() => router.push('/cart')}
           accessibilityLabel={t('cart.a11y.itemCount', { count: cartCount })}
           style={styles.headerBtn}

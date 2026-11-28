@@ -7,9 +7,9 @@ type IconSymbol = Parameters<typeof Icon>[0]['symbol'];
 export const DEFAULT_AVATAR =
   'https://lh3.googleusercontent.com/aida-public/AB6AXuDTkRvY5IQj5crQ9J0WxeHh9B2lcLBNp6NrIk8FZoL0iBqr3sNYwIAnUgGA9a2lhDAGKNs0Y9WP7AFn3BXuHbbNV7ChtSLtV93tdcfLwqA5V1EEjiStXWYL7QF3KOaH2l2PSyl5nStpLu1j2Cein2M6_AQtoHf00DN0oQPQOhhyzWkt_l5Oaz_nW5Iw9W39bkQ1JLpw4LUIxhhdXtyzNK92y_yuLRTLO2aeZVgFGYM2UUOHzMkK6ya9RMSg3S47jxi0Fx098Wwl';
 
-// 原因：红底 banner / primary header / 主按钮上的固定白字。两种模式都是品牌红底，白字正确不变。
-// 不可用 colors['on-primary']：dark 模式下 on-primary 翻为 #690005（暗红），叠红底会裂色。
-export const ON_PRIMARY = '#ffffff';
+// 批1 D2：banner 渐变底（colors.primary + '#b53026' 终止色混合）/ PrimaryHeader（colors.primary token 底）
+//   / ProfileEmpty loginBtn（colors.primary token 底）——消费点全部按底归类（见 profile.tsx / ProfileEmpty
+//   批1 注释），on-primary 定义删除（「dark 翻暗红裂色」口径由 D2 推翻：dark primary 翻浅红 #ffb4aa）。
 
 export interface OrderEntry {
   // id: OrderGroupKey | 'after-sales'（退款售后非订单状态，放宽 string 让其可加；badge 查 orderCounts 时 'after-sales' 无值不显示）

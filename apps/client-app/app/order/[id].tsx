@@ -2,7 +2,7 @@
 // （PROCESSING / SHIPPED / DELIVERED）。原 OrderDetailPage.html 是 0 字节空文件。
 // ADR-0004：推翻 ADR-0002 的 Section 组件方案，参照 tracking.tsx 重写为单文件。
 //
-// 批5 拆分（C-P3-14）：STATUS_VISUAL/ON_PRIMARY 抽到 order-detail/shared.tsx，
+// 批5 拆分（C-P3-14）：STATUS_VISUAL 抽到 order-detail/shared.tsx；批1 D2：弹层 Accept 钮叠 primary token 底→字走 colors['on-primary']（原 ON_PRIMARY_SUGGESTION 定义删除），
 //   Header/Timeline/BottomActions（含 handleRepeatOrder）抽到 order-detail/sections/。
 //   主文件保留路由壳 + 数据组装 + OrderItemRow/SummaryRow，行为零变更（纯搬移）。
 import { StyleSheet, View, Text, ScrollView, Alert, Pressable, Platform } from 'react-native';
@@ -39,10 +39,6 @@ import { STATUS_VISUAL } from './order-detail/shared';
 import { Header } from './order-detail/sections/Header';
 import { Timeline } from './order-detail/sections/Timeline';
 import { BottomActions } from './order-detail/sections/BottomActions';
-
-// Why: 弹层 Accept 按钮固定白字（primary 红底）——dark 模式 on-primary 翻暗红会裂色，
-// 同 checkout.tsx ON_PRIMARY 口径
-const ON_PRIMARY_SUGGESTION = '#ffffff';
 
 // === Page ===
 
@@ -418,7 +414,7 @@ export default function OrderDetailPage() {
             </Text>
             <View style={styles.paymentRow}>
               <View style={[styles.laisPayBadge, { backgroundColor: colors.primary }]}>
-                <Text style={styles.laisPayText}>
+                <Text style={[styles.laisPayText, { color: colors['on-primary'] }]}>
                   {t(`order.paymentMethodShort.${(order.paymentMethod ?? 'cod').toLowerCase()}`, {
                     defaultValue: order.paymentMethod ?? '-',
                   })}
@@ -590,7 +586,7 @@ function SuggestionConfirmModal({
     suggestion != null ? Math.round(item.product.price * 100) - suggestion.unitPrice : null; // 分
   return (
     <View
-      style={[styles.modalOverlay, { backgroundColor: 'rgba(0,0,0,0.45)' }]}
+      style={[styles.modalOverlay, { backgroundColor: colors.overlay }]} // 批1：遮罩语义化→overlay token（原 rgba(0,0,0,0.45) 直写）
       accessibilityLabel={t('order.suggestion.modalA11y', {
         defaultValue: 'Replacement suggestion confirmation',
       })}
@@ -728,7 +724,7 @@ function SuggestionConfirmModal({
             })}
             style={[styles.modalBtn, { backgroundColor: colors.primary, opacity: busy ? 0.5 : 1 }]}
           >
-            <Text style={[styles.bodyMdBold, { color: ON_PRIMARY_SUGGESTION }]}>
+            <Text style={[styles.bodyMdBold, { color: colors['on-primary'] }]}>
               {t('order.suggestion.accept', { defaultValue: 'Accept' })}
             </Text>
           </Pressable>
@@ -987,7 +983,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   laisPayText: {
-    color: '#ffffff',
+    // 批1 P2-3：laisPayBadge 底 = colors.primary token（:417）→ 字跟底走（D9 静态段拿不到 colors）——渲染期 :418 inline 注入
     fontSize: 8,
     fontWeight: '700',
     // Why: 20261118 删 italic（同 tracking.tsx payBadgeText）——中文徽章伪斜体发糊

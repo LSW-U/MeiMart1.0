@@ -51,9 +51,9 @@ import { formatEta, formatPrice } from '@/utils/format';
 const MOCK_DISCOUNT = 5.0;
 const MOCK_DELIVERY_FEE = 0.0;
 
-// 原因：客服 / CONFIRM&PAY 按钮上的固定白字（primary 红底），两种模式不变。
-// 不可用 colors['on-primary']：dark 模式翻为 #690005（暗红）叠红底会裂色（同 P2/P3）。
-const ON_PRIMARY = '#ffffff';
+// 批1 D2：客服（PrimaryHeader rightActions，底 = colors.primary token）/ PAY 钮（底 :924 colors.primary token）
+//   → 字色走 colors['on-primary']（原 ON_PRIMARY 固定白定义删除；payBtnText 静态段 :1215 渲染期 inline 注入）
+// 批1：specPickerBox 分隔线语义化 → colors['outline-variant']（D9 注入，原 rgba(0,0,0,0.08) 直写；漂移调度已接受 20261128）
 
 export default function CheckoutPage() {
   const handleBack = useSafeBack();
@@ -352,7 +352,7 @@ export default function CheckoutPage() {
             accessibilityRole="button"
             accessibilityLabel={t('checkout.customerService')}
           >
-            <Icon symbol="support_agent" size={24} color={ON_PRIMARY} />
+            <Icon symbol="support_agent" size={24} color={colors['on-primary']} />
           </Pressable>
         }
       />
@@ -677,7 +677,9 @@ export default function CheckoutPage() {
                   );
                 })}
                 {replacementPolicy === 'SPECIFY' && (
-                  <View style={styles.specPickerBox}>
+                  <View
+                    style={[styles.specPickerBox, { borderTopColor: colors['outline-variant'] }]}
+                  >
                     <Text style={[styles.paymentSubtitle, { color: colors['on-surface-variant'] }]}>
                       {t('checkout.replacement.pickHint', { count: allowedSkuIds.length })}
                     </Text>
@@ -930,7 +932,7 @@ export default function CheckoutPage() {
           //      （千分位与 formatPrice 同口径），不再叠加符号——currency 传空串去 $。
           accessibilityLabel={t('checkout.confirmAndPay', { amount: formatPrice(finalTotal, '') })}
         >
-          <Text style={styles.payBtnText}>
+          <Text style={[styles.payBtnText, { color: colors['on-primary'] }]}>
             {t('checkout.confirmAndPay', { amount: formatPrice(finalTotal, '') })}
           </Text>
         </Pressable>
@@ -1104,7 +1106,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
     paddingTop: spacing.xs,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(0,0,0,0.08)',
+    // 批1 D9：分隔线语义化 → outline-variant token（原 rgba(0,0,0,0.08) 直写；漂移：半透明→opaque token，调度已接受 20261128）——渲染期 :680 inline 注入
     gap: spacing.xs,
   },
   summaryRow: {
@@ -1212,7 +1214,7 @@ const styles = StyleSheet.create({
     ...shadowPresets.md,
   },
   payBtnText: {
-    color: ON_PRIMARY,
+    // 批1 D2 注入：payBtn 底 :924 colors.primary token→字跟底走（渲染期 inline 注入）
     ...typography['label-caps'],
     fontWeight: '700',
   },

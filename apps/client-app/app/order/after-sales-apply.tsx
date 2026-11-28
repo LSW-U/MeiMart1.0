@@ -53,8 +53,8 @@ import {
 import { useLocalizer } from '@/i18n';
 import { afterSalesApplySchema, type AfterSalesApplyValues } from '@/forms/schemas/service';
 
-// Why: styles 在模块级无法访问 useTheme 的 colors，per-file const 模式（同 P10/P11/P12 跨梯队 E6）
-const ON_PRIMARY = '#ffffff';
+// 批1 D2：checkBox selected（底 :360 colors.primary token）/ submitBtn（底 :699 colors.primary token）
+//   → 字色走 colors['on-primary']（原 ON_PRIMARY 固定白定义删除；submitText 静态段 :988 渲染期 inline 注入）
 
 // 导出供测试同源自证对账（B 部分 批4：key ↔ enum 映射 + locales 对账）
 export const REFUND_REASON_KEYS = [
@@ -370,7 +370,9 @@ export default function AfterSalesApplyPage() {
                     })}
                     testID={`item-check-${it.id}`}
                   >
-                    {selected ? <Icon symbol="check" size={15} color={ON_PRIMARY} /> : null}
+                    {selected ? (
+                      <Icon symbol="check" size={15} color={colors['on-primary']} />
+                    ) : null}
                   </Pressable>
                   <View
                     style={[
@@ -706,7 +708,9 @@ export default function AfterSalesApplyPage() {
               accessibilityLabel={t('afterSales.applySubmit')}
               testID="aftersales-submit"
             >
-              <Text style={styles.submitText}>{t('afterSales.applySubmit')}</Text>
+              <Text style={[styles.submitText, { color: colors['on-primary'] }]}>
+                {t('afterSales.applySubmit')}
+              </Text>
             </Pressable>
           </View>
           <View style={styles.refundNoteRow}>
@@ -985,7 +989,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   submitText: {
-    color: ON_PRIMARY,
+    // 批1 D2 注入：submitBtn 底 colors.primary token→字跟底走（渲染期 inline 注入）
     ...typography['label-caps'],
     fontWeight: '700',
     fontSize: 14,

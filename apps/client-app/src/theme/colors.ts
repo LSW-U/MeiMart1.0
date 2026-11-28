@@ -113,6 +113,8 @@ export type AppColors = {
   placeholder: string;
   /** P2-32：弹层遮罩统一档（原 Modal/PhotoUploadTile/checkout 四档 0.4~0.55 各写，单值收编） */
   scrim: string;
+  /** 批1：图片叠层遮罩（hero/member banner 等 token 底上的半透明黑，light 档/dark 加深保证对比） */
+  overlay: string;
   cultural: CulturalColors;
   semantic: SemanticColors;
   onboarding: OnboardingColors;
@@ -178,6 +180,8 @@ export const lightColors: AppColors = {
   placeholder: '#8d706c',
   // P2-32：弹层遮罩单档收编（双主题同值）
   scrim: 'rgba(0,0,0,0.5)',
+  // 批1：图片叠层遮罩 light 档。分工：scrim=弹层遮罩单档（P2-32）；overlay=图片与 token 底叠层双主题（light 0.45 / dark 0.6）
+  overlay: 'rgba(0,0,0,0.45)',
 
   // 文化装饰色（非配置内联色值）
   cultural: {
@@ -293,6 +297,8 @@ export const darkColors: AppColors = {
   placeholder: '#9c8c89',
   // P2-32：弹层遮罩单档收编（双主题同值）
   scrim: 'rgba(0,0,0,0.5)',
+  // 批1：图片叠层遮罩 dark 档（加深保证叠 token 底对比）
+  overlay: 'rgba(0,0,0,0.6)',
 
   // 文化装饰色（暗色版调整亮度）
   cultural: {

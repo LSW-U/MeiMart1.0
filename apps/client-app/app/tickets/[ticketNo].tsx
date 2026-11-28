@@ -144,7 +144,17 @@ export default function TicketDetailPage() {
                       { backgroundColor: statusColor(ticket.status, colors) },
                     ]}
                   >
-                    <Text style={styles.statusText}>
+                    {/* 批1 P1-2：IN_PROGRESS 底=primary token → 字跟底走 on-primary；其余分支白字豁免（见 styles.statusText 注释） */}
+                    <Text
+                      style={[
+                        styles.statusText,
+                        // 批1 P1-2：IN_PROGRESS 底=primary token → 字跟底走；其余分支底=semantic.warning/positive/on-surface-variant
+                        //   → 保留白字豁免（semantic on-* token 批2 立项后收编）
+                        ticket.status === 'IN_PROGRESS'
+                          ? { color: colors['on-primary'] }
+                          : { color: '#ffffff' },
+                      ]}
+                    >
                       {t(`tickets.status.${ticket.status}`, { defaultValue: ticket.status })}
                     </Text>
                   </View>
@@ -265,7 +275,8 @@ const styles = StyleSheet.create({
   },
   statusText: {
     ...typography['body-sm'],
-    color: '#ffffff',
+    // 批1 P1-2：字色分支化——IN_PROGRESS 底=colors.primary token → 字 colors['on-primary']（渲染期 :150 注入）；
+    // 其余分支底=semantic.warning/positive/on-surface-variant → 保留白字（semantic on-* token 批2 立项后收编）
     fontWeight: '600',
   },
   metaRow: {

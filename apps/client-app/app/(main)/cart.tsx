@@ -2,8 +2,9 @@
 // HTML → RN 行数比：358 → ~440（含样式）
 // 满足 CLAUDE.md 规则 #28 的 30% 门槛（实际 123%）
 // Fix-19: Primary tais-pattern Header + 商品缩略图 + TaisDivider + You May Also Like + Checkout Bar
-// 业务增强批3 拆分（1.1）：页面壳 + cart/sections/{ItemsSection,BottomBar} + cart/shared.tsx——
-//   ON_PRIMARY 抽 shared，ItemsSection（顶部操作行+商品列表+TaisDivider+推荐区）与
+// 业务增强批3 拆分（1.1）：页面壳 + cart/sections/{ItemsSection,BottomBar}（批1：ON_PRIMARY shared 消费点收编后可整删）——
+//   批1 D2：header 搜索图标叠 primary token 底→字色走 colors['on-primary']。
+//   ItemsSection（顶部操作行+商品列表+TaisDivider+推荐区）与
 //   BottomBar（管理态删除栏/结算栏）抽 sections；主文件保留路由壳 + 数据组装 + 状态管理，
 //   行为零变更（纯搬移，先例：order/[id].tsx 批5 拆分同款模式）。
 // 行数比例（规则28）：拆分后壳 228 + ItemsSection 335 + BottomBar 220 = 783 ≥ HTML 358×30%。
@@ -32,7 +33,6 @@ import { useWeakNetworkUI } from '@/hooks/useWeakNetworkUI';
 import type { CartItem } from '@/types';
 import { PageErrorBoundary } from '@/components/feedback/PageErrorBoundary/PageErrorBoundary';
 import { PageSkeleton } from '@/components/feedback/PageSkeleton/PageSkeleton';
-import { ON_PRIMARY } from '../cart/shared';
 import { ItemsSection } from '../cart/sections/ItemsSection';
 import { BottomBar } from '../cart/sections/BottomBar';
 
@@ -173,7 +173,7 @@ export default function CartPage() {
               accessibilityRole="button"
               accessibilityLabel={t('common.search')}
             >
-              <Icon symbol="search" size={24} color={ON_PRIMARY} />
+              <Icon symbol="search" size={24} color={colors['on-primary']} />
             </Pressable>
           }
         />

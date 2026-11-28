@@ -2,6 +2,7 @@
 // P2 §8: 不展示 Discover（无个人化功能）；功能菜单保留收藏/优惠券（无统计条）；图标灰、无 badge
 // 批5 拆分：从 app/(main)/profile.tsx 原样搬移，行为零变更（主文件 styles 中本组件用到的
 // 样式 key 按使用方复制到本文件，视觉等价）
+// 批1 D2：loginBtn 底 = colors.primary token → 字色走 colors['on-primary']（原 ON_PRIMARY 定义删除）
 import { StyleSheet, View, Text, ScrollView, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +11,7 @@ import { APP_VERSION } from '@/utils/appInfo';
 import { SafeAreaWrapper } from '@/components/layout/SafeAreaWrapper';
 import { StatusBarConfig } from '@/components/layout/StatusBar';
 import { Icon } from '@/components/ui/Icon';
-import { ON_PRIMARY, ORDER_ENTRIES, FUNCTION_ITEMS_EMPTY } from './shared';
+import { ORDER_ENTRIES, FUNCTION_ITEMS_EMPTY } from './shared';
 import { ProfileHeader } from './ProfileHeader';
 
 export function ProfileEmpty() {
@@ -58,7 +59,9 @@ export function ProfileEmpty() {
             accessibilityRole="button"
             accessibilityLabel={t('profile.loginOrRegister')}
           >
-            <Text style={styles.loginBtnText}>{t('profile.loginRegister')}</Text>
+            <Text style={[styles.loginBtnText, { color: colors['on-primary'] }]}>
+              {t('profile.loginRegister')}
+            </Text>
           </Pressable>
         </View>
 
@@ -288,7 +291,7 @@ const styles = StyleSheet.create({
     ...shadowPresets.md,
   },
   loginBtnText: {
-    color: ON_PRIMARY,
+    // 批1 D2：loginBtn 底 colors.primary token（:54）→字走 colors['on-primary']（渲染期 :62 inline 注入）
     ...typography['label-caps'],
     letterSpacing: 1.5,
   },

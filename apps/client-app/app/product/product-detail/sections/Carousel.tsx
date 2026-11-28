@@ -102,6 +102,7 @@ const styles = StyleSheet.create({
   },
   dotIdle: {
     width: 6,
+    // 批1 P1-1 豁免：轮播指示点叠商品图片（非 token 底），白色半透明与主题无关，dark 不变
     backgroundColor: 'rgba(255,255,255,0.5)',
   },
   imageCounter: {

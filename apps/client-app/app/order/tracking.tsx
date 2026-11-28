@@ -44,8 +44,8 @@ import { useLocalizer } from '@/i18n';
 import type { OrderStatus } from '@/types';
 import { SafeImage } from '@/components/ui/SafeImage/SafeImage';
 
-// 原因：红底白字 dark 不变（Header 3 icon/done dot/Contact Seller btn 都是 colors.primary 红底白字，与 P10 ON_PRIMARY const 模式一致）
-const ON_PRIMARY = '#ffffff';
+// 批1 D2：Header/solidBtn/done dot/payBadge 叠 primary token 底→字色走 colors['on-primary']
+//   （原 ON_PRIMARY 固定白定义删除；styles 静态段消费点 :780/:954 渲染期 inline 注入）
 
 // P11 Commit 2b: COURIER mock 删除，骑手数据走 RiderCard 的 props（后端 rider 字段就绪后由 transformOrder 透传）
 
@@ -523,7 +523,7 @@ export default function DeliveryTrackingPage() {
                 void isCod;
                 return (
                   <View style={[styles.payBadge, { backgroundColor: colors.primary }]}>
-                    <Text style={styles.payBadgeText}>
+                    <Text style={[styles.payBadgeText, { color: colors['on-primary'] }]}>
                       {t(`order.paymentMethodShort.${pm}`, {
                         defaultValue: order.paymentMethod ?? '-',
                       })}
@@ -586,7 +586,7 @@ export default function DeliveryTrackingPage() {
           accessibilityRole="button"
           accessibilityLabel={t('order.actions.contactSeller', { defaultValue: 'Contact seller' })}
         >
-          <Text style={[styles.btnText, { color: ON_PRIMARY }]}>
+          <Text style={[styles.btnText, { color: colors['on-primary'] }]}>
             {t('order.actions.contactSeller', { defaultValue: 'Contact seller' })}
           </Text>
         </Pressable>
@@ -613,9 +613,12 @@ function Header({ title, orderNo }: { title: string; orderNo?: string }) {
           accessibilityRole="button"
           accessibilityLabel={t('common.back', { defaultValue: 'Back' })}
         >
-          <Icon symbol="arrow_back" size={24} color={ON_PRIMARY} />
+          <Icon symbol="arrow_back" size={24} color={colors['on-primary']} />
         </Pressable>
-        <Text style={styles.headerTitle} accessibilityRole="header">
+        <Text
+          style={[styles.headerTitle, { color: colors['on-primary'] }]}
+          accessibilityRole="header"
+        >
           {title}
         </Text>
         <View style={styles.headerActions}>
@@ -626,7 +629,7 @@ function Header({ title, orderNo }: { title: string; orderNo?: string }) {
             accessibilityRole="button"
             accessibilityLabel={t('common.help', { defaultValue: 'Help' })}
           >
-            <Icon symbol="support_agent" size={24} color={ON_PRIMARY} />
+            <Icon symbol="support_agent" size={24} color={colors['on-primary']} />
           </Pressable>
           <Pressable
             onPress={() => {
@@ -653,7 +656,7 @@ function Header({ title, orderNo }: { title: string; orderNo?: string }) {
               defaultValue: 'Share order {{orderNo}}',
             })}
           >
-            <Icon symbol="share" size={24} color={ON_PRIMARY} />
+            <Icon symbol="share" size={24} color={colors['on-primary']} />
           </Pressable>
         </View>
       </View>
@@ -708,7 +711,7 @@ function Timeline({ steps, progress }: { steps: TimelineStepData[]; progress: nu
               ]}
             >
               {isCompleted ? (
-                <Icon symbol="check" size={10} color={ON_PRIMARY} />
+                <Icon symbol="check" size={10} color={colors['on-primary']} />
               ) : isActive && step.icon ? (
                 <Icon symbol={step.icon} size={12} color={colors.primary} />
               ) : null}
@@ -777,7 +780,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typography.h2,
-    color: ON_PRIMARY,
+    // 批1 D2 注入：primary token 底→字跟底走（渲染期 inline 注入，先例 orders.tsx:551）
     fontSize: 22,
   },
   headerActions: {
@@ -951,7 +954,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   payBadgeText: {
-    color: ON_PRIMARY,
+    // 批1 D2 注入：payBadge 底 :525 colors.primary token→字跟底走（渲染期 inline 注入）
     fontSize: 8,
     fontWeight: '700',
     // Why: 20261118 删 italic——i18n 后徽章文案是中文（银行/微信），中文无真斜体字形，

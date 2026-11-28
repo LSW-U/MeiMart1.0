@@ -7,7 +7,6 @@ import { useTheme, spacing, layout, typography, borderRadius, shadowPresets } fr
 import { Checkbox } from '@/components/ui/Checkbox';
 import { PriceText } from '@/components/ui/PriceText';
 import { formatPrice } from '@/utils/format';
-import { ON_PRIMARY } from '../shared';
 
 export function BottomBar({
   manageMode,
@@ -69,7 +68,7 @@ export function BottomBar({
           accessibilityRole="button"
           accessibilityLabel={t('cart.deleteSelected')}
         >
-          <Text style={styles.deleteBtnBarText}>
+          <Text style={[styles.deleteBtnBarText, { color: colors['on-error'] }]}>
             {t('cart.deleteSelected').toUpperCase()} ({selectedCount})
           </Text>
         </Pressable>
@@ -140,7 +139,9 @@ export function BottomBar({
         accessibilityRole="button"
         accessibilityLabel={t('cart.checkout')}
       >
-        <Text style={styles.checkoutText}>{t('cart.checkout').toUpperCase()}</Text>
+        <Text style={[styles.checkoutText, { color: colors['on-primary'] }]}>
+          {t('cart.checkout').toUpperCase()}
+        </Text>
       </Pressable>
     </View>
   );
@@ -201,7 +202,7 @@ const styles = StyleSheet.create({
     ...shadowPresets.md,
   },
   deleteBtnBarText: {
-    color: ON_PRIMARY,
+    // 批1 D2 注入：deleteBtnBar 底 :63 colors.error token→字色走 colors['on-error']（渲染期 :64 inline 注入）
     ...typography['label-caps'],
     fontWeight: '700',
   },
@@ -213,7 +214,7 @@ const styles = StyleSheet.create({
     ...shadowPresets.md,
   },
   checkoutText: {
-    color: ON_PRIMARY,
+    // 批1 D2 注入：checkoutBtn 底 :135 colors.primary token→字色走 colors['on-primary']（渲染期 :137 inline 注入）
     ...typography['label-caps'],
     fontWeight: '700',
   },

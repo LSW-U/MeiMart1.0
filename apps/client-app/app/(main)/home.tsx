@@ -58,10 +58,9 @@ import { PageErrorBoundary } from '@/components/feedback/PageErrorBoundary/PageE
 import { PageSkeleton } from '@/components/feedback/PageSkeleton/PageSkeleton';
 import { safeRoutePush } from '@meimart/nav-core';
 
-// Why: 红底白字固定（header primary 渐变底 + 红色 badge 底），dark 不变
-//   同 MasonryProductCard/SmallProductCard/HorizontalProductCard 的 ON_PRIMARY 模式
-//   不用 colors['on-primary']（dark 翻 #690005 裂色）—— 审查 Q1
-const ON_PRIMARY = '#ffffff';
+// 批1 D2：hero header 底 = colors.primary/primary-container token（:542 LinearGradient）；ON_AMBER（D3）保留黑字不动
+//   → 消费点（:563 LocationChip / :573 mail icon / :554 brandName）字色走 colors['on-primary']
+//   （原 ON_PRIMARY 固定白定义删除；原「dark 不变」注释口径由 D2 推翻——dark primary 翻浅红，白字 ~1.9:1 不达标）
 // Why: 黄底黑字固定（delivery tip amber 底），dark 不变 —— 审查 Q1
 const ON_AMBER = '#000000';
 
@@ -552,7 +551,10 @@ export default function HomePage() {
           <View style={styles.headerRow}>
             <View style={styles.brandCol}>
               <Logo size={32} />
-              <Text style={styles.brandName} accessibilityRole="header">
+              <Text
+                style={[styles.brandName, { color: colors['on-primary'] }]}
+                accessibilityRole="header"
+              >
                 {t('home.appName')}
               </Text>
             </View>
@@ -561,7 +563,7 @@ export default function HomePage() {
             <LocationChip
               label={t('home.locationLabel')}
               onPress={() => router.push('/address/map')}
-              color={ON_PRIMARY}
+              color={colors['on-primary']}
             />
             <Pressable
               testID="home-messages"
@@ -571,7 +573,7 @@ export default function HomePage() {
               accessibilityRole="button"
               accessibilityLabel={t('home.messagesLabel')}
             >
-              <Icon symbol="mail" size={24} color={ON_PRIMARY} />
+              <Icon symbol="mail" size={24} color={colors['on-primary']} />
               {(unreadCount ?? 0) > 0 && (
                 // 批B B3：真实未读数（原硬编码 2 已删）。
                 // P2-1 修复（方案a）：底色传语义 error 红（light #C62828 / dark #EF9A9A 深红），
@@ -710,7 +712,7 @@ const styles = StyleSheet.create({
   },
   brandName: {
     ...typography.h2,
-    color: ON_PRIMARY,
+    // 批1 D2：hero token 底→字跟底走（渲染期 :554 inline 注入）
     fontWeight: '700',
   },
   // P1-15：位置胶囊样式随组件收敛至 business/LocationChip（此处副本删除）

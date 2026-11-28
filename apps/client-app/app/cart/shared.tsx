@@ -1,5 +1,3 @@
-// 购物车页共享常量（业务增强批3 拆分：从 app/(main)/cart.tsx 原样搬移，行为零变更）
-
-// 原因：primary header / CHECKOUT 按钮上的固定白字。两种模式都是品牌红底，白字正确不变。
-// 不可用 colors['on-primary']：dark 模式下翻为 #690005（暗红），叠红底会裂色（同 P2 ON_PRIMARY）。
-export const ON_PRIMARY = '#ffffff';
+// 购物车页共享常量（业务增强批3 拆分：从 app/(main)/cart.tsx 原样搬移；批1：消费点全部收编，本文件可整删）
+// 批1 D2：header（PrimaryHeader 底 = colors.primary token）/ CHECKOUT 钮（底 :135 colors.primary token）
+//   / DELETE 钮（底 :63 colors.error token）→ 字色走 on-primary / on-error（原 ON_PRIMARY 定义删除）

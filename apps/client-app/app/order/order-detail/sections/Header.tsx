@@ -1,4 +1,5 @@
 // 订单详情页 Header（红底 tais-pattern + 返回/帮助/分享）（批5 拆分：原样搬移，行为零变更）
+// 批1 D2：叠 primary token 底的消费点字色改 colors['on-primary']（原 ON_PRIMARY 固定白定义删除）
 import { View, Text, Pressable, Platform, Share, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeBack } from '@/hooks/useSafeBack';
@@ -7,7 +8,6 @@ import { useTheme, spacing, layout, typography, shadowPresets } from '@/theme';
 import { TaisPattern } from '@/components/cultural/TaisPattern';
 import { Icon } from '@/components/ui/Icon';
 import { toast } from '@/store/toastStore';
-import { ON_PRIMARY } from '../shared';
 
 export function Header({ title, orderNo }: { title: string; orderNo?: string }) {
   const { colors } = useTheme();
@@ -26,9 +26,13 @@ export function Header({ title, orderNo }: { title: string; orderNo?: string }) 
           accessibilityRole="button"
           accessibilityLabel={t('common.back', { defaultValue: 'Back' })}
         >
-          <Icon symbol="arrow_back" size={24} color={ON_PRIMARY} />
+          <Icon symbol="arrow_back" size={24} color={colors['on-primary']} />
         </Pressable>
-        <Text style={styles.headerTitle} accessibilityRole="header" numberOfLines={1}>
+        <Text
+          style={[styles.headerTitle, { color: colors['on-primary'] }]}
+          accessibilityRole="header"
+          numberOfLines={1}
+        >
           {title}
         </Text>
         <View style={styles.headerActions}>
@@ -39,7 +43,7 @@ export function Header({ title, orderNo }: { title: string; orderNo?: string }) 
             accessibilityRole="button"
             accessibilityLabel={t('common.help', { defaultValue: 'Help' })}
           >
-            <Icon symbol="support_agent" size={22} color={ON_PRIMARY} />
+            <Icon symbol="support_agent" size={22} color={colors['on-primary']} />
           </Pressable>
           <Pressable
             onPress={() => {
@@ -67,7 +71,7 @@ export function Header({ title, orderNo }: { title: string; orderNo?: string }) 
               defaultValue: 'Share order {{orderNo}}',
             })}
           >
-            <Icon symbol="share" size={22} color={ON_PRIMARY} />
+            <Icon symbol="share" size={22} color={colors['on-primary']} />
           </Pressable>
         </View>
       </View>
@@ -104,7 +108,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typography.h2,
-    color: ON_PRIMARY,
+    // 批1 D9：on-primary 渲染期 :31 inline 注入（header 底 = colors.primary token，静态段拿不到 colors）
     fontSize: 22,
     flex: 1,
     textAlign: 'center',

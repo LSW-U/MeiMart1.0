@@ -258,7 +258,7 @@ export default function MapPickPage() {
             <View style={styles.pinOverlay} pointerEvents="none">
               <View style={styles.pinCol}>
                 <Icon symbol="location_on" size={48} color={colors.primary} />
-                <View style={[styles.pinDot, { backgroundColor: 'rgba(0,0,0,0.2)' }]} />
+                <View style={[styles.pinDot, { backgroundColor: colors.overlay }]} />
               </View>
             </View>
           )}

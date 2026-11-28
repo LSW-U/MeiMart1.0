@@ -23,9 +23,10 @@ import type { AppColors } from '@/theme';
 import { PageErrorBoundary } from '@/components/feedback/PageErrorBoundary/PageErrorBoundary';
 import { PageSkeleton } from '@/components/feedback/PageSkeleton/PageSkeleton';
 
-// 原因：状态色块上的固定白字（pending/approved 底色），dark 模式不变（同 cart.tsx ON_PRIMARY）
-const ON_PRIMARY = '#ffffff';
-
+// 批1 P2-1（总指挥已裁决=替换）：statusText 四分支底全为 theme token → 字跟底走。
+//   PENDING/APPROVED 底=semantic.warning/positive → 先用 colors['on-primary']（light=#ffffff 等价；dark 浅底叠深红改善对比），
+//   批2 立项 on-warning/on-purpose 精确 on-* token 后收编；REJECTED 底=colors.error → colors['on-error']（token 已存在）；
+//   COMPLETED/CANCELLED 底=on-surface-variant → 字跟底走 colors.surface。
 type RefundTabKey = 'all' | 'inProgress' | 'done';
 
 const REFUND_TABS: { key: RefundTabKey; labelKey: string }[] = [
@@ -54,6 +55,21 @@ function statusColor(status: string, colors: AppColors): string {
     case 'CANCELLED':
     default:
       return colors['on-surface-variant'];
+  }
+}
+
+// 批1 P2-1：字色按底分支化（底=statusColor 映射，全 token——见文件头注释）
+function statusTextColor(status: string, colors: AppColors): string {
+  switch (status) {
+    case 'PENDING': // 批2 立项 on-warning 后收编
+    case 'APPROVED': // 批2 立项 on-positive 后收编
+      return colors['on-primary'];
+    case 'REJECTED':
+      return colors['on-error'];
+    case 'COMPLETED':
+    case 'CANCELLED':
+    default:
+      return colors.surface;
   }
 }
 
@@ -180,7 +196,9 @@ export default function RefundsPage() {
                       { backgroundColor: statusColor(item.status, colors) },
                     ]}
                   >
-                    <Text style={styles.statusText}>
+                    <Text
+                      style={[styles.statusText, { color: statusTextColor(item.status, colors) }]}
+                    >
                       {t(`refunds.status.${item.status}`, { defaultValue: item.status })}
                     </Text>
                   </View>
@@ -265,7 +283,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.md,
   },
   statusText: {
-    color: ON_PRIMARY,
+    // 批1 P2-1：字色按底分支化，渲染期 :199 statusTextColor() inline 注入（见文件头注释）
     ...typography['label-caps'],
     fontSize: 10,
     fontWeight: '700',

@@ -204,7 +204,7 @@ export default function ProfileEditPage() {
               </View>
               {/* 上传 loading 遮罩（D1：ActivityIndicator 降级，原型为旋转图标；F7：加文字 avatarUploading） */}
               {avatarUploading && (
-                <View style={styles.avatarMask}>
+                <View style={[styles.avatarMask, { backgroundColor: colors.overlay }]}>
                   <ActivityIndicator color={colors['on-primary']} size="small" />
                   <Text style={[styles.avatarMaskText, { color: colors['on-primary'] }]}>
                     {t('profileEdit.avatarUploading')}
@@ -414,8 +414,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     borderRadius: borderRadius.full,
-    // 原因: scrim 半透明遮罩 light/dark 通用，代码库 Modal/LoadingOverlay/checkout/feedback 惯例硬编码 rgba
-    backgroundColor: 'rgba(0,0,0,0.35)',
+    // 批1 P1-1：遮罩语义化 → colors.overlay token（原 rgba(0,0,0,0.35) 直写，D9 静态段拿不到 colors）——渲染期 :207 inline 注入
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs,

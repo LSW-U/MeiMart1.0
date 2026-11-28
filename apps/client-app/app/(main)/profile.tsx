@@ -37,7 +37,6 @@ import { PageErrorBoundary } from '@/components/feedback/PageErrorBoundary/PageE
 import { PageSkeleton } from '@/components/feedback/PageSkeleton/PageSkeleton';
 import {
   DEFAULT_AVATAR,
-  ON_PRIMARY,
   ORDER_ENTRIES,
   FUNCTION_ITEMS,
   DISCOVER_ENTRIES,
@@ -160,13 +159,20 @@ export default function ProfilePage() {
                 </View>
                 <View style={styles.memberText}>
                   <View style={styles.memberNameRow}>
-                    <Text style={styles.memberName} numberOfLines={1}>
+                    <Text
+                      style={[styles.memberName, { color: colors['on-primary'] }]}
+                      numberOfLines={1}
+                    >
                       {user.name}
                     </Text>
                     {/* GOLD 胶囊：半透明白底（§3.1）；非会员灰度显示（不隐藏，"待解锁"视觉） */}
                     <View style={[styles.memberBadge, !hasMember && styles.memberBadgeMuted]}>
                       <Text
-                        style={[styles.memberBadgeText, !hasMember && styles.memberBadgeTextMuted]}
+                        style={[
+                          styles.memberBadgeText,
+                          { color: colors['on-primary'] },
+                          !hasMember && styles.memberBadgeTextMuted,
+                        ]}
                       >
                         {memberBadgeText}
                       </Text>
@@ -177,7 +183,13 @@ export default function ProfilePage() {
                     <Icon
                       symbol="workspace_premium"
                       size={13}
-                      color={hasMember ? colors['tertiary-fixed-dim'] : 'rgba(255,255,255,0.3)'}
+                      color={
+                        hasMember
+                          ? colors['tertiary-fixed-dim']
+                          : // 批1 P1-1 豁免：非会员灰度图标叠 LinearGradient(colors.primary→#b53026) 固定视觉，
+                            // 白色半透明弱化语义（非遮罩/非 token 底），light/dark 同值——上报总指挥知悉
+                            'rgba(255,255,255,0.3)'
+                      }
                     />
                     <Text style={[styles.memberTierText, !hasMember && styles.memberTierTextMuted]}>
                       {t('profile.goldMember')}
@@ -185,7 +197,7 @@ export default function ProfilePage() {
                   </View>
                 </View>
                 <View style={styles.editBtnNew}>
-                  <Icon symbol="edit" size={18} color={ON_PRIMARY} />
+                  <Icon symbol="edit" size={18} color={colors['on-primary']} />
                 </View>
               </Pressable>
             </LinearGradient>
@@ -311,7 +323,9 @@ export default function ProfilePage() {
                           },
                         ]}
                       >
-                        <Text style={styles.orderBadgeText}>{getCount(entry.id)}</Text>
+                        <Text style={[styles.orderBadgeText, { color: colors['on-primary'] }]}>
+                          {getCount(entry.id)}
+                        </Text>
                       </View>
                     ) : null}
                   </View>
@@ -474,7 +488,7 @@ const styles = StyleSheet.create({
     ...typography.h2,
     fontWeight: '700',
     fontSize: 18,
-    color: ON_PRIMARY,
+    // 批1 D9：on-primary 渲染期 :164 inline 注入（memberBanner = colors.primary token 底，D2 字跟底走）
     flexShrink: 1,
   },
   memberBadge: {
@@ -485,7 +499,7 @@ const styles = StyleSheet.create({
   },
   memberBadgeText: {
     ...textStyle('badge-caps'),
-    color: ON_PRIMARY,
+    // 批1 D9：on-primary 渲染期 :169 inline 注入（GOLD 胶囊叠红底，非会员灰度态由 memberBadgeTextMuted 覆盖）
   },
   // 非会员灰度态（始终显示会员标志，但不活跃）
   memberBadgeMuted: {
@@ -605,7 +619,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   orderBadgeText: {
-    color: ON_PRIMARY,
+    // 批1 D9：on-primary 渲染期 :309 inline 注入（orderBadge 底 = colors.primary token，D2 字跟底走）
     fontSize: 10,
     fontWeight: '700',
   },

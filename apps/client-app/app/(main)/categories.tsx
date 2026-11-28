@@ -472,6 +472,7 @@ function SidebarItem({
 // Primary tais-pattern Header（HTML 第 141-153 行）
 function CategoriesHeader() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   return (
     <PrimaryHeader
       title={t('tabs.categories')}
@@ -486,8 +487,9 @@ function CategoriesHeader() {
           accessibilityRole="button"
           accessibilityLabel={t('common.search')}
         >
-          {/* 原因：红底搜索图标白字，dark 不变（ON_PRIMARY 模式，审查 Q1）*/}
-          <Icon symbol="search" size={24} color="#ffffff" />
+          {/* 批1 P2-2（D2 替换口径）：底=PrimaryHeader colors.primary token（与 cart.tsx:176 同构）→ 字跟底走 on-primary，
+              原「红底搜索图标白字 dark 不变」保留口径被推翻 */}
+          <Icon symbol="search" size={24} color={colors['on-primary']} />
         </Pressable>
       }
     />

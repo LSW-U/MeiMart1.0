@@ -1,6 +1,7 @@
 // 状态切换的底部按钮（HTML 只画了 processing/shipped/delivered 三个状态，
 // pending/cancelled/refunding 保留业务必须的按钮）
 // 批5 拆分：从 app/order/[id].tsx 原样搬移（含 handleRepeatOrder），行为零变更
+// 批1 D2：solid() 叠 primary token 底→字色 colors['on-primary']（原 ON_PRIMARY 定义删除）
 import { Text, Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
@@ -13,7 +14,6 @@ import { useAddToCart } from '@/services/queries/useCart';
 import { paymentApi } from '@/services/payment';
 import { toast } from '@/store/toastStore';
 import type { OrderStatus, Order } from '@/types';
-import { ON_PRIMARY } from '../shared';
 
 // C-P3-5（批4）：订单再买/复购——按原订单 items 逐个真实加购（复用 useAddToCart mutation，
 // 库存校验/乐观更新/invalidate 全在 hook 层），成功后跳购物车；部分失败 toast 提示实际加购数。
@@ -153,7 +153,7 @@ export function BottomActions({
       accessibilityLabel={label}
       accessibilityState={{ disabled, busy: disabled }}
     >
-      <Text style={[styles.btnText, { color: ON_PRIMARY }]}>{label}</Text>
+      <Text style={[styles.btnText, { color: colors['on-primary'] }]}>{label}</Text>
     </Pressable>
   );
 
