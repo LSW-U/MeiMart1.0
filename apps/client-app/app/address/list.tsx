@@ -3,6 +3,7 @@
 // Fix-22: PrimaryHeader + tais-pattern + location_on/location_city/person/call/home/arrow_back/check_circle/radio_button_unchecked/edit/delete + uma-lulik 分隔
 // P16: 全部硬编码文案接 i18n（决策 1）+ 结算页选择回传（决策 6）+ 卡片排版收紧（决策 11）
 import { useRef, useState, useMemo } from 'react';
+import { MotifTriangle } from '@/components/cultural/MotifTriangle';
 import {
   StyleSheet,
   View,
@@ -369,25 +370,6 @@ export function AddressTagChip({ tag }: { tag: string }) {
         {isPreset ? presetLabel[tag] : tag}
       </Text>
     </View>
-  );
-}
-
-// uma-lulik-silhouette triangle（HTML 第 117-119 行 — clip-path polygon 三角形）
-function MotifTriangle({ size, color, opacity }: { size: number; color: string; opacity: number }) {
-  return (
-    <View
-      style={{
-        width: 0,
-        height: 0,
-        borderLeftWidth: size / 2,
-        borderRightWidth: size / 2,
-        borderBottomWidth: size,
-        borderLeftColor: 'transparent',
-        borderRightColor: 'transparent',
-        borderBottomColor: color,
-        opacity,
-      }}
-    />
   );
 }
 

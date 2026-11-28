@@ -5,6 +5,7 @@
 //   OSM Nominatim 搜索/反地理 + Overpass 附近位置 + 选址回传（B3 断裂修复）。
 //   Web 端 react-native-maps 不可用（风险 3）：降级为「搜索结果列表选点」，共享同一套选点/回传逻辑。
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { MotifTriangle } from '@/components/cultural/MotifTriangle';
 import {
   StyleSheet,
   View,
@@ -499,25 +500,6 @@ export default function MapPickPage() {
         </Pressable>
       </View>
     </SafeAreaWrapper>
-  );
-}
-
-// uma-lulik-silhouette triangle
-function MotifTriangle({ size, color, opacity }: { size: number; color: string; opacity: number }) {
-  return (
-    <View
-      style={{
-        width: 0,
-        height: 0,
-        borderLeftWidth: size / 2,
-        borderRightWidth: size / 2,
-        borderBottomWidth: size,
-        borderLeftColor: 'transparent',
-        borderRightColor: 'transparent',
-        borderBottomColor: color,
-        opacity,
-      }}
-    />
   );
 }
 

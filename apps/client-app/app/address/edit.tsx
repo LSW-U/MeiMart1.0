@@ -3,6 +3,7 @@
 // Fix-22: PrimaryHeader + tais-pattern + person/call/location_city/home/location_on + PIN ON MAP + Switch + Cultural Motif
 // CP-FIX-2.3: 表单迁移到 react-hook-form + zod（规则 9）
 import { useEffect, useRef, useState } from 'react';
+import { MotifTriangle } from '@/components/cultural/MotifTriangle';
 import {
   StyleSheet,
   View,
@@ -751,24 +752,6 @@ function TagPicker({ value, onChange }: { value?: string; onChange: (v?: string)
         />
       </Modal>
     </View>
-  );
-}
-
-function MotifTriangle({ size, color, opacity }: { size: number; color: string; opacity: number }) {
-  return (
-    <View
-      style={{
-        width: 0,
-        height: 0,
-        borderLeftWidth: size / 2,
-        borderRightWidth: size / 2,
-        borderBottomWidth: size,
-        borderLeftColor: 'transparent',
-        borderRightColor: 'transparent',
-        borderBottomColor: color,
-        opacity,
-      }}
-    />
   );
 }
 
