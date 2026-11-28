@@ -244,6 +244,8 @@
   "earnings.deposit": "保证金",
   "earnings.noTransactions": "暂无交易记录",
   "earnings.paid": "已支付",
+  "earnings.estimatedToday": "今日预计收入",
+  "earnings.estimatedBadge": "预计",
   "earnings.title": "我的钱包",
   "earnings.today": "今日",
   "earnings.todayBilling": "今日账单",

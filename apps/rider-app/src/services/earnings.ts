@@ -20,6 +20,8 @@ const FORCE_MOCK = false;
 interface RiderEarningsSummaryRaw {
   availableBalance: number; // 分
   today: number; // 分
+  /** 今日预计收入（分，实时口径 20261129 方案A）：当日 DELIVERED × deliveryFee */
+  estimatedToday: number; // 分
   weekly: number; // 分
   monthly: number; // 分
 }
@@ -52,6 +54,7 @@ function adaptSummary(raw: RiderEarningsSummaryRaw): EarningSummary {
   return {
     availableBalance: centsToUsd(raw.availableBalance),
     todayEarnings: centsToUsd(raw.today),
+    estimatedTodayEarnings: centsToUsd(raw.estimatedToday),
     weeklyEarnings: centsToUsd(raw.weekly),
     monthlyEarnings: centsToUsd(raw.monthly),
   };
@@ -82,6 +85,7 @@ const storageKey = 'mei-delivery-app:earnings:v1';
 const defaultSummary: EarningSummary = {
   availableBalance: 128.5,
   todayEarnings: 24.5,
+  estimatedTodayEarnings: 24.5,
   weeklyEarnings: 186.0,
   monthlyEarnings: 720.0,
 };

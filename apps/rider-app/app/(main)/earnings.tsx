@@ -170,15 +170,18 @@ export default function EarningsPage() {
             <EarningCard
               balance={formatCurrency(s.availableBalance, currency)}
               balanceLabel={t('earnings.balanceLabel')}
-              depositAmount={formatCurrency(s.todayEarnings, currency)}
-              depositLabel={t('earnings.deposit')}
-              paidLabel={t('earnings.paid')}
+              /* 20261129 方案A：今日卡从 today（T+1 结算恒 0）改 estimatedToday（实时预计，
+                 后端当日 DELIVERED × deliveryFee 直算）——骑手送达即可见收入 */
+              depositAmount={formatCurrency(s.estimatedTodayEarnings, currency)}
+              depositLabel={t('earnings.estimatedToday')}
+              paidLabel={t('earnings.estimatedBadge')}
               unsettledLabel={t('earnings.unsettled')}
             />
           )}
         </QueryBoundary>
 
-        {/* 批1 T6（D5）：结算节奏提示——只说「今日收入次日到账」，不承诺提现 T+1 */}
+        {/* 批1 T6（D5）：结算节奏提示——只说「今日收入次日到账」，不承诺提现 T+1。
+            20261129 方案A：今日卡已改实时预计口径，提示补充「预计收入」语义 */}
         <Text className="mt-3 text-xs leading-4 text-on-surface-variant">
           {t('earnings.settleHint')}
         </Text>

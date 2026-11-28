@@ -244,6 +244,8 @@
   "earnings.deposit": "Security Deposit",
   "earnings.noTransactions": "No transactions yet",
   "earnings.paid": "Paid",
+  "earnings.estimatedToday": "Today's Estimated Earnings",
+  "earnings.estimatedBadge": "Estimated",
   "earnings.title": "My Wallet",
   "earnings.today": "TODAY",
   "earnings.todayBilling": "Today's Billing",

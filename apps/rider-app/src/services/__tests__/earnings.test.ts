@@ -40,7 +40,13 @@ describe('earningsApi 真实接线（批1 T6）', () => {
   describe('getSummary', () => {
     it('GET /rider/earnings/summary + 分→美元 + today→todayEarnings 映射', async () => {
       mockGet.mockResolvedValueOnce({
-        data: { availableBalance: 12850, today: 2450, weekly: 18600, monthly: 72000 },
+        data: {
+          availableBalance: 12850,
+          today: 2450,
+          estimatedToday: 2450,
+          weekly: 18600,
+          monthly: 72000,
+        },
       });
 
       const res = await earningsApi.getSummary();
@@ -49,6 +55,8 @@ describe('earningsApi 真实接线（批1 T6）', () => {
       expect(res).toEqual({
         availableBalance: 128.5,
         todayEarnings: 24.5,
+        // 20261129 方案A：estimatedToday（实时预计收入）映射 estimatedTodayEarnings
+        estimatedTodayEarnings: 24.5,
         weeklyEarnings: 186,
         monthlyEarnings: 720,
       });

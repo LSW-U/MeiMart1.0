@@ -244,6 +244,8 @@
   "earnings.deposit": "Depósito de Garantia",
   "earnings.noTransactions": "Ainda sem transações",
   "earnings.paid": "Pago",
+  "earnings.estimatedToday": "Ganhos estimados de hoje",
+  "earnings.estimatedBadge": "Estimado",
   "earnings.title": "Minha Carteira",
   "earnings.today": "Hoje",
   "earnings.todayBilling": "Fatura de Hoje",

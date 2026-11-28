@@ -244,6 +244,8 @@
   "earnings.deposit": "Deposit Jaminan",
   "earnings.noTransactions": "Belum ada transaksi",
   "earnings.paid": "Dibayar",
+  "earnings.estimatedToday": "Perkiraan pendapatan hari ini",
+  "earnings.estimatedBadge": "Perkiraan",
   "earnings.title": "Dompet Saya",
   "earnings.today": "Hari ini",
   "earnings.todayBilling": "Tagihan Hari Ini",

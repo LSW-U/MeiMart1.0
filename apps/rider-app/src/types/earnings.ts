@@ -1,6 +1,11 @@
 export type EarningSummary = {
   availableBalance: number;
   todayEarnings: number;
+  /**
+   * 今日预计收入（20261129 方案A）：后端 estimatedToday 实时口径——
+   * 当日 DELIVERED 任务 × deliveryFee 直算，不经 T+1 结算单，送达即见。
+   */
+  estimatedTodayEarnings: number;
   weeklyEarnings: number;
   monthlyEarnings: number;
 };
