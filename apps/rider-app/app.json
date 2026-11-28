@@ -34,7 +34,10 @@
         "android.permission.ACCESS_BACKGROUND_LOCATION",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_LOCATION"
-      ]
+      ],
+      "googleMaps": {
+        "apiKey": "AIzaSyPLACEHOLDER-LOCAL-DEV-KEY"
+      }
     },
     "web": {
       "bundler": "metro"
