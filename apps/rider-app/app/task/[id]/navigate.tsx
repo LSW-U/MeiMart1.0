@@ -375,18 +375,22 @@ export default function TaskNavigatePage() {
                     <Text className="font-bold text-on-surface">
                       {t('common.orderSummaryTitle')}
                     </Text>
-                    <Text className="text-xs font-bold text-on-surface-variant">
-                      {/* 20261129 修 A：明细恒空（task.ts fromView items:[]，后端只透传
-                          itemsSummary 件数摘要）→ 原读 items.length 恒 0 件。降级链：
-                          明细数 → itemsSummary 件数 → 0（对齐大厅卡 formatItemsSummary 语义） */}
-                      {t('common.itemsCount', {
-                        count: String(
-                          taskData.items.length > 0
-                            ? taskData.items.length
-                            : (taskData.itemsSummary?.totalQty ?? 0),
-                        ),
-                      })}
-                    </Text>
+                    {/* 20261129 修 A：明细恒空（task.ts fromView items:[]，后端只透传
+                        itemsSummary 件数摘要）→ 原读 items.length 恒 0 件。降级链：
+                        明细数 → itemsSummary 件数 → 0（对齐大厅卡 formatItemsSummary 语义）。
+                        审查点2 加固：明细+摘要双空 → 隐藏徽标（不渲染「0 items」） */}
+                    {(() => {
+                      const qty =
+                        taskData.items.length > 0
+                          ? taskData.items.length
+                          : (taskData.itemsSummary?.totalQty ?? 0);
+                      if (qty <= 0) return null;
+                      return (
+                        <Text className="text-xs font-bold text-on-surface-variant">
+                          {t('common.itemsCount', { count: String(qty) })}
+                        </Text>
+                      );
+                    })()}
                   </View>
                   <View className="mt-4 gap-3">
                     {/* T4 §3.3: qty1「数量：1」假数据已删（items 元素本身含数量描述，
@@ -401,20 +405,24 @@ export default function TaskNavigatePage() {
                         文案 key 复用大厅卡 itemsSummaryKinds（kinds 与总件数不同才带「N 种」）。
                         挂账：商品级标签（易碎品/冷鲜等）全链路未建（库无字段），见
                         第四梯队-辅助页面/补充任务清单/遗留待办总清单 商品提醒条目 */}
-                    {taskData.items.length === 0 && taskData.itemsSummary ? (
-                      <View className="flex-row items-center gap-2.5">
-                        <View className="h-1.5 w-1.5 rounded-full bg-outline-variant" />
-                        <Text className="flex-1 text-[13px] text-on-surface">
-                          {taskData.itemsSummary.kinds > 0 &&
-                          taskData.itemsSummary.kinds !== taskData.itemsSummary.totalQty
-                            ? t('common.itemsSummaryKinds', {
-                                totalQty: taskData.itemsSummary.totalQty,
-                                kinds: taskData.itemsSummary.kinds,
-                              })
-                            : t('common.itemsCount', { count: taskData.itemsSummary.totalQty })}
-                        </Text>
-                      </View>
-                    ) : null}
+                    {(() => {
+                      const summary =
+                        taskData.items.length === 0 ? taskData.itemsSummary : undefined;
+                      if (!summary || summary.totalQty <= 0) return null;
+                      return (
+                        <View className="flex-row items-center gap-2.5">
+                          <View className="h-1.5 w-1.5 rounded-full bg-outline-variant" />
+                          <Text className="flex-1 text-[13px] text-on-surface">
+                            {summary.kinds > 0 && summary.kinds !== summary.totalQty
+                              ? t('common.itemsSummaryKinds', {
+                                  totalQty: summary.totalQty,
+                                  kinds: summary.kinds,
+                                })
+                              : t('common.itemsCount', { count: summary.totalQty })}
+                          </Text>
+                        </View>
+                      );
+                    })()}
                     {taskData.note ? (
                       <View className="mt-2 rounded-lg border-l-4 border-primary bg-surface p-3">
                         {/* 审查修复 P3-2（原型 .note-label）：label 补 info 图标 */}
