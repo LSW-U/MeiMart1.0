@@ -376,7 +376,16 @@ export default function TaskNavigatePage() {
                       {t('common.orderSummaryTitle')}
                     </Text>
                     <Text className="text-xs font-bold text-on-surface-variant">
-                      {t('common.itemsCount', { count: String(taskData.items.length) })}
+                      {/* 20261129 修 A：明细恒空（task.ts fromView items:[]，后端只透传
+                          itemsSummary 件数摘要）→ 原读 items.length 恒 0 件。降级链：
+                          明细数 → itemsSummary 件数 → 0（对齐大厅卡 formatItemsSummary 语义） */}
+                      {t('common.itemsCount', {
+                        count: String(
+                          taskData.items.length > 0
+                            ? taskData.items.length
+                            : (taskData.itemsSummary?.totalQty ?? 0),
+                        ),
+                      })}
                     </Text>
                   </View>
                   <View className="mt-4 gap-3">
@@ -388,6 +397,24 @@ export default function TaskNavigatePage() {
                         <Text className="flex-1 text-[13px] text-on-surface">{item}</Text>
                       </View>
                     ))}
+                    {/* 20261129 修 A：明细空但 itemsSummary 有值 → 渲染件数摘要行（替代空白卡体），
+                        文案 key 复用大厅卡 itemsSummaryKinds（kinds 与总件数不同才带「N 种」）。
+                        挂账：商品级标签（易碎品/冷鲜等）全链路未建（库无字段），见
+                        第四梯队-辅助页面/补充任务清单/遗留待办总清单 商品提醒条目 */}
+                    {taskData.items.length === 0 && taskData.itemsSummary ? (
+                      <View className="flex-row items-center gap-2.5">
+                        <View className="h-1.5 w-1.5 rounded-full bg-outline-variant" />
+                        <Text className="flex-1 text-[13px] text-on-surface">
+                          {taskData.itemsSummary.kinds > 0 &&
+                          taskData.itemsSummary.kinds !== taskData.itemsSummary.totalQty
+                            ? t('common.itemsSummaryKinds', {
+                                totalQty: taskData.itemsSummary.totalQty,
+                                kinds: taskData.itemsSummary.kinds,
+                              })
+                            : t('common.itemsCount', { count: taskData.itemsSummary.totalQty })}
+                        </Text>
+                      </View>
+                    ) : null}
                     {taskData.note ? (
                       <View className="mt-2 rounded-lg border-l-4 border-primary bg-surface p-3">
                         {/* 审查修复 P3-2（原型 .note-label）：label 补 info 图标 */}
