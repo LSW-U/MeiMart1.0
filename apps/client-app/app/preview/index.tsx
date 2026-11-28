@@ -1,6 +1,8 @@
 /**
  * MeiMart Client App - UI 预览器
  *
+ * 批3 白名单声明：dev 工具页，硬编码色值为刻意设计（原型对照展示），不参与主题，不参与 hex 计数验收。
+ *
  * 独立目录，用完删除：rm -rf app/__preview__ src/__preview__
  *
  * 访问方式：启动 Expo Web 后访问 http://localhost:8082/__preview

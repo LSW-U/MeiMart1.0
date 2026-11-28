@@ -136,6 +136,7 @@ const styles = StyleSheet.create({
   },
   logoText: {
     // 批2 D2：底 = colors.primary token（logoBadge）→ 字色渲染期 inline 注入 on-primary
+    // 批3 白名单：splash 独立视觉（onboarding 命名空间同理由，设计稿仅 light）
     // P1-24 补修（审查批B Spec-a）：'Noto Serif'（带空格）注册名不匹配——同 profile 真bug
     fontFamily: fontFamilies.serif,
     fontSize: 32,
@@ -186,6 +187,7 @@ const styles = StyleSheet.create({
   },
   resetText: {
     // 批2 D2：底 = colors.error token（resetBtn）→ 字色渲染期 inline 注入 on-error
+    // 批3 白名单：splash 独立视觉（dev 重置钮，onboarding 命名空间同理由）
     fontWeight: '600',
     fontSize: 14,
   },

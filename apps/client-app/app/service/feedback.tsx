@@ -634,7 +634,9 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   photoDel: {
-    // 原因：图片上的删除钮黑底白字固定对比色，dark 不变（先例 product/[id].tsx 图片计数器）
+    // 批3 登记项处置：图片上的删除钮黑底白字固定对比色（叠照片，主题无关；同 Carousel 图片计数器豁免先例）。
+    // 语义近遮罩但底为图片非 token 底，改 colors.overlay（0.45/0.6）会改变视觉档位，故保留值+豁免。
+    // 注：本样式当前无渲染消费（照片删除钮已由 PhotoUploadTile.deleteBtn 承接），保留待确认后清理。
     position: 'absolute',
     top: 3,
     right: 3,
