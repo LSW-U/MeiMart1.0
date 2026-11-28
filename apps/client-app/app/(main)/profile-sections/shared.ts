@@ -9,7 +9,8 @@ export const DEFAULT_AVATAR =
 
 // 批1 D2：banner 渐变底（colors.primary + primary-container 终止色，批2 对齐）/ PrimaryHeader（colors.primary token 底）
 //   / ProfileEmpty loginBtn（colors.primary token 底）——消费点全部按底归类（见 profile.tsx / ProfileEmpty
-//   批1 注释），on-primary 定义删除（「dark 翻暗红裂色」口径由 D2 推翻：dark primary 翻浅红 #ffb4aa）。
+//   批1 注释），on-primary 定义删除。批后 dark 验收回炉（方案B）：dark Primary Palette 全量沿用 light 值，
+//   原「dark 翻浅红 #ffb4aa」口径已废止。
 
 export interface OrderEntry {
   // id: OrderGroupKey | 'after-sales'（退款售后非订单状态，放宽 string 让其可加；badge 查 orderCounts 时 'after-sales' 无值不显示）

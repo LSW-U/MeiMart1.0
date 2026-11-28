@@ -414,9 +414,9 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     position: 'relative',
     overflow: 'hidden',
-    // 原因（审查 Q2）：primary 实心底承载 tais 纹理 + 白字，dark 不变（文化元素固定色，同 greetAvatar）。
-    // colors.primary 是会随主题翻转的 token（dark #ffb4aa 浅红），浅红底白字对比度不足，
-    // 故用固定深红字面量让「红底白字」豁免在两种主题下均成立。
+    // 原因（审查 Q2）：primary 实心底承载 tais 纹理 + 白字（文化元素固定色，同 greetAvatar）。
+    // 批后 dark 验收回炉（方案B）：dark primary 已全量沿用 light 值 #961813，此固定字面量
+    // 与 token 现值一致（保留字面量形式不动消费逻辑，豁免口径见 colors.ts dark 段注释）。
     backgroundColor: '#961813',
   },
   contactMainPattern: {

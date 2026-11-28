@@ -133,8 +133,10 @@ export default function ProfilePage() {
           {/* usercard-new: 红底渐变 banner + 积分/优惠券/收藏三格统计条（§3.1 锁定） */}
           <View style={[styles.userCardNew, shadowPresets.md]}>
             {/* member-banner */}
+            {/* 批后 dark 验收回炉（方案B）：dark Primary Palette 全量沿用 light 值（colors.ts dark 段注释），
+                本 banner 渐变/字/图标直接走 token 即同 light 视觉，前轮 isBannerDark 固定分支已删 */}
             <LinearGradient
-              colors={[colors.primary, colors['primary-container']]} // 批2：渐变终点对齐 primary-container token（原 #b53026 固定 hex，对齐漂移一档）
+              colors={[colors.primary, colors['primary-container']]} // 渐变终点对齐 primary-container token（原 #b53026 固定 hex）
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.memberBanner}

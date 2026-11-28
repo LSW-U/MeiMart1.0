@@ -258,16 +258,21 @@ export const lightColors: AppColors = {
  */
 export const darkColors: AppColors = {
   // Primary Palette
-  primary: '#ffb4aa',
-  'primary-container': '#93000a',
-  'on-primary': '#690005',
-  'on-primary-container': '#ffdad4',
+  // 批后 dark 验收回炉（方案B，总指挥拍板）：dark Primary Palette 全量沿用 light 值——
+  // 底色（渐变/按钮/chip）与前景（文字/图标）dark 视觉同 light。
+  // ⚠️ 已知代价（总指挥知悉）：primary #961813 作文字/图标色 on dark bg ≈2:1（tab 激活字、
+  // seeAllText、splash slogan 等 ≈164 处），低于 AA，暗底可读性弱——换品牌一致性的明确取舍。
+  // HTML 原型未定义 dark，不违反 light 等价；豁免先例 = onboarding 命名空间「dark 维持 light 视觉」。
+  primary: '#961813',
+  'primary-container': '#b83228',
+  'on-primary': '#ffffff',
+  'on-primary-container': '#ffd8d3',
   'on-primary-fixed': '#410001',
-  'on-primary-fixed-variant': '#ff5c4e',
+  'on-primary-fixed-variant': '#8e120e',
   'primary-fixed': '#ffdad5',
   'primary-fixed-dim': '#ffb4aa',
-  'inverse-primary': '#961813',
-  'surface-tint': '#ffb4aa',
+  'inverse-primary': '#ffb4aa',
+  'surface-tint': '#b02d23',
 
   // Secondary Palette
   secondary: '#c6c6c7',
@@ -305,7 +310,9 @@ export const darkColors: AppColors = {
   'surface-container-high': '#413a38',
   'on-background': '#ffedea',
   'on-surface': '#ffedea',
-  'on-surface-variant': '#e1bfba',
+  // 批后 dark 验收回炉（方案A，总指挥拍板）：粉调暖灰 #e1bfba → M3 dark neutral 标准值 #cac4c7
+  // （dark 目测否决底栏未激活态粉色；on 暗底 ≈8.8:1）。连带：全仓次级文字（时间戳/说明文字等）同步去粉调。
+  'on-surface-variant': '#cac4c7',
   'inverse-surface': '#ffedea',
   'inverse-on-surface': '#201A19',
 
@@ -325,12 +332,15 @@ export const darkColors: AppColors = {
 
   // 文化装饰色（暗色版调整亮度）
   cultural: {
-    gold: '#E8B84B',
+    // 批后 dark 验收回炉（方案B 延伸，总指挥拍板）：gold/orange/diamondRed dark 同 light——
+    // gold on 暗底 7.25:1 / orange 6.12:1，提亮版无必要；diamondRed 全仓 0 消费（仅类型定义，
+    // 同值零风险）。warmWhite/splashBg/coral 保留 dark 专属值（skyline 背景/闪屏底/热度字，翻转语义不可同）。
+    gold: '#D4A030',
     warmWhite: '#3b2f2d',
-    orange: '#FB923C',
+    orange: '#F97316',
     amber: '#F5BE4C',
     splashBg: '#201A19',
-    diamondRed: '#FF6F6F',
+    diamondRed: '#a20513',
     coral: '#FFB4A6',
   },
 
@@ -342,7 +352,7 @@ export const darkColors: AppColors = {
     'info-container': '#1e3a8a',
     warning: '#FFB74D',
     'warning-container': '#78350f',
-    // P0-4 dark：on-warning 浅琥珀 on #78350f ≈7:1；badge-* 复用亮色配 on-primary(#690005) 深字
+    // P0-4 dark：on-warning 浅琥珀 on #78350f ≈7:1；badge-* 复用亮色配深字（badge 字色走各自 on-* 实底档，见批2 P1-1 分档）
     'on-warning': '#fde68a',
     // 批2 审查 P1-1：on-warning-strong 实底档（dark #FFB74D 浅橙底配深棕字 ≈6:1）
     'on-warning-strong': '#7a3d00',

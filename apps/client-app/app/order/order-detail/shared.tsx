@@ -1,6 +1,6 @@
 // 订单详情页共享：状态视觉映射（批5 拆分：从 app/order/[id].tsx 原样搬移，行为零变更）
 // 批1：ON_PRIMARY 定义删除（D2 判据：叠 primary 系 token 底 → 字走 colors['on-primary']）；
-//   原 const 原因注释口径（「dark 不变」）由 D2 推翻——dark primary 翻 #ffb4aa 浅红，白字仅 ~1.9:1。
+//   批后 dark 验收回炉（方案B）：dark Primary Palette 全量沿用 light 值，本映射 dark/light 同视觉。
 import type { OrderStatus } from '@/types';
 import type { StatusBannerPaletteKey } from '@/theme';
 
