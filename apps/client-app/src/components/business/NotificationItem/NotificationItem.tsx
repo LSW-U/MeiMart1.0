@@ -507,13 +507,17 @@ function CtaLinks({
   if (!action || !label) return null;
   // 方案A（nested Pressable 治理）：外层卡片是 Pressable，内层再用 Pressable 会构成
   // 嵌套 <button>（RN Web validateDOMNesting 报错 + 内层点击被外层吞风险）——
-  // CTA 本是链接视觉，改 Text 直挂 onPress（a11y 语义不变，RN Web 渲染 span 不触发校验）。
+  // CTA 本是链接视觉，改 Text 直挂 onPress。注意：Text 上也不能挂
+  // accessibilityRole="button"——RN Web 只要见 role=button 就把宿主渲染成真 <button>，
+  // 外层卡片已是 <button>，仍构成嵌套（电话钮 View 分支同款结论）。改走「无 role +
+  // onAccessibilityTap」先例（Modal.tsx / 本文件 callBtn）：读屏仍可达，Web 渲染 span。
   // Text 宿主上 flexDirection/gap 无效，chevron 间距用显式空格（styles.ctaRow 已删）
+  const handleCta = () => onCta(action);
   return (
     <Text
-      onPress={() => onCta(action)}
+      onPress={handleCta}
+      onAccessibilityTap={handleCta}
       style={[styles.ctaText, { color: colors.primary }]}
-      accessibilityRole="button"
       accessibilityLabel={label}
     >
       {label}
