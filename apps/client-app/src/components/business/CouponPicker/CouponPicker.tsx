@@ -4,24 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useTheme, spacing, typography, borderRadius } from '@/theme';
 import { Modal } from '@/components/ui/Modal/Modal';
 import { Icon } from '@/components/ui/Icon';
-import { formatCouponValue } from '@/utils/coupon';
-import { couponDaysLeft } from '@/components/business/CouponCard/CouponCard';
+import { formatCouponValue, couponDaysLeft, estimateSaving } from '@/utils/coupon';
 import type { ClientCoupon } from '@/services/promotion';
 import type { CouponPickerProps } from './CouponPicker.types';
-
-// PERCENTAGE 券本单预计节省（模块方案 B7：min(value%×amount, cap)，最终以 preview 为准）
-function estimateSaving(coupon: ClientCoupon, orderAmount: number): number {
-  switch (coupon.type) {
-    case 'PERCENTAGE':
-      return Math.min((coupon.value / 100) * orderAmount, coupon.maxDiscountAmount ?? Infinity);
-    case 'FIXED_AMOUNT':
-      return coupon.value;
-    case 'FREE_DELIVERY':
-      return 0; // 运费未知，不预估（meta 只显示剩余天数）
-    default:
-      return 0;
-  }
-}
 
 // Why: 选券 Modal（模块方案 D4 归一）—— CouponCard 紧凑变体 + 本单可用/不可用分组 +
 //      orderAmount 前置门槛判断（MIN_NOT_MET 显示差额；scope 类原因等后端字段，本期只有门槛）

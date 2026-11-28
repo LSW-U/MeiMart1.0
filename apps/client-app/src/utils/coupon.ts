@@ -27,3 +27,35 @@ export function formatCouponValue(
       return '';
   }
 }
+
+/**
+ * PERCENTAGE 券本单预计节省（模块方案 B7：min(value%×amount, cap)，最终以 preview 为准）。
+ * Why: 原 CouponPicker 私有实现收口（复用批次 20261129）——utils/coupon 是券工具
+ *      单源收口文件（见文件头），节省预估理应同源。
+ */
+export function estimateSaving(
+  coupon: Pick<ClientCoupon, 'type' | 'value' | 'maxDiscountAmount'>,
+  orderAmount: number,
+): number {
+  switch (coupon.type) {
+    case 'PERCENTAGE':
+      return Math.min((coupon.value / 100) * orderAmount, coupon.maxDiscountAmount ?? Infinity);
+    case 'FIXED_AMOUNT':
+      return coupon.value;
+    case 'FREE_DELIVERY':
+      return 0; // 运费未知，不预估（meta 只显示剩余天数）
+    default:
+      return 0;
+  }
+}
+
+/**
+ * 券剩余天数 chip 三档（模块方案 D2 / 决策 4A）：>3 天 positive、≤3 天 warning、
+ * 今天内到期「今天到期」；used/expired 由状态章表达，不算天数。
+ * Math.ceil 口径：剩 12h → 1（还有今天可算），今天 0 点后已过 → ≤0，券已过期。
+ * 返回 0 表示「今天内到期」（endAt 在今天剩余时间内），<0 已过期。
+ * Why: 原 CouponCard 导出、CouponPicker 跨组件 import 的错位依赖收口（复用批次 20261129）。
+ */
+export function couponDaysLeft(endAt: string): number {
+  return Math.ceil((new Date(endAt).getTime() - Date.now()) / (24 * 60 * 60 * 1000));
+}

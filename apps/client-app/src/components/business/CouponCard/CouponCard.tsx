@@ -1,20 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { formatCouponValue, couponDaysLeft } from '@/utils/coupon';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useTheme, spacing, borderRadius, typography, textStyle } from '@/theme';
 import { Button } from '@/components/ui/Button';
-import { formatCouponValue } from '@/utils/coupon';
 import type { ClientCoupon } from '@/services/promotion';
 import type { CouponCardProps } from './CouponCard.types';
-
-// Why: 剩余天数 chip 三档（模块方案 D2 / 决策 4A）：>3 天 positive、≤3 天 warning、
-//      今天内到期「今天到期」；used/expired 由状态章表达，不算天数。
-//      纯工具函数（组件外）不受 react-hooks/purity 约束。
-//      Math.ceil 口径：剩 12h → 1（还有今天可算），今天 0 点后已过 → ≤0，券已过期。
-//      返回 0 表示「今天内到期」（endAt 在今天剩余时间内），<0 已过期。
-export function couponDaysLeft(endAt: string): number {
-  return Math.ceil((new Date(endAt).getTime() - Date.now()) / (24 * 60 * 60 * 1000));
-}
 
 function typeLabel(coupon: ClientCoupon, t: TFunction): string {
   switch (coupon.type) {
