@@ -4,7 +4,7 @@
 // Fix-16: 替换 PageHeader 为 AuthShell + 手机号 + 验证码 + 新密码
 // CP-FIX-2.3: 表单迁移到 react-hook-form + zod（规则 9）
 // 批1：发码迁 unified（scene RESET_PASSWORD）+ challengeId 链 + 图形码 + toApiErrorText（U6/U8）
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View, Text, Pressable, Alert, Platform } from 'react-native';
 import { router } from 'expo-router';
 import { useForm, useWatch } from 'react-hook-form';
@@ -16,6 +16,7 @@ import { StatusBarConfig } from '@/components/layout/StatusBar';
 import { AuthShell } from '@/components/business/AuthShell';
 import { useResetPassword } from '@/services/queries/useAuth';
 import { useAuth } from '@/hooks/useAuth';
+import { useSmsCountdown } from '@/hooks/useSmsCountdown';
 import { toast } from '@/store/toastStore';
 import { FormInput } from '@/forms';
 import { toApiErrorText } from '@/utils/apiError';
@@ -24,15 +25,13 @@ import { CaptchaInput } from '@/components/business/CaptchaInput';
 import type { CaptchaPayload } from '@/services/auth';
 import { resetPasswordSchema, type ResetPasswordValues } from '@/forms/schemas/auth';
 
-const COUNTDOWN = 60;
-
 export default function ResetPasswordPage() {
   const { colors } = useTheme();
+  const { counter, start: startCountdown } = useSmsCountdown();
   const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   // P29 审查 F4：确认密码独立开关（与 register 对齐，不再与新密码共用导致双框同显）
   const [showConfirm, setShowConfirm] = useState(false);
-  const [counter, setCounter] = useState(0);
   const [sending, setSending] = useState(false);
   const [smsError, setSmsError] = useState<string | null>(null);
   // 批1: 图形码凭证——输满 4 位且票据在期才非 null（禁发条件之一，同 login-sms 批A2-2）
@@ -46,12 +45,6 @@ export default function ResetPasswordPage() {
     mode: 'onBlur',
   });
   const phoneValue = useWatch({ control, name: 'phone' }) as string;
-
-  useEffect(() => {
-    if (counter <= 0) return;
-    const timer = setTimeout(() => setCounter(counter - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [counter]);
 
   const sendCode = () => {
     if (!phoneValue) {
@@ -69,7 +62,7 @@ export default function ResetPasswordPage() {
     // 批1: 发码迁 unified（scene RESET_PASSWORD）——challengeId 由 useAuth 存 store
     sendUnifiedSms(phoneValue, 'RESET_PASSWORD', captcha)
       .then(() => {
-        setCounter(COUNTDOWN);
+        startCountdown();
         setSmsError(null);
         // Why: 票据消费即焚——发码成功后旧 captchaId 已焚，强制重输新图
         setCaptcha(null);

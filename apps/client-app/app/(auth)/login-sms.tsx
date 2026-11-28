@@ -3,7 +3,7 @@
 // 满足 CLAUDE.md 规则 #28 的 30% 门槛（外壳行数计入 AuthShell.tsx）
 // Fix-16: 替换 PageHeader 为 AuthShell + 手机号 + 验证码 + Husu Kódigu 按钮
 // CP-FIX-2.3: 表单迁移到 react-hook-form + zod（规则 9）
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View, Text, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -15,6 +15,7 @@ import { StatusBarConfig } from '@/components/layout/StatusBar';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { AuthShell } from '@/components/business/AuthShell';
 import { useAuth, BlockedError } from '@/hooks/useAuth';
+import { useSmsCountdown } from '@/hooks/useSmsCountdown';
 import { CaptchaInput } from '@/components/business/CaptchaInput';
 import type { CaptchaPayload } from '@/services/auth';
 import { toast } from '@/store/toastStore';
@@ -24,12 +25,11 @@ import { PHONE_PREFIX } from '@/components/ui/PhonePrefix';
 import { loginSmsSchema, type LoginSmsValues } from '@/forms/schemas/auth';
 
 // 批A2-1: unified 入口——send 存 challengeId，verify 按 action 分流（LOGIN/REGISTER/BLOCKED）
-const COUNTDOWN = 60;
 
 export default function LoginSmsPage() {
   const { colors } = useTheme();
+  const { counter, start: startCountdown } = useSmsCountdown();
   const { t } = useTranslation();
-  const [counter, setCounter] = useState(0);
   const [sending, setSending] = useState(false);
   const [smsError, setSmsError] = useState<string | null>(null);
   // 批A2-2: 图形码凭证——输满 4 位且票据在期才非 null（禁发条件之一）
@@ -43,12 +43,6 @@ export default function LoginSmsPage() {
   });
   const phoneValue = useWatch({ control, name: 'phone' }) as string;
   const agreedError = formState.errors.agreed?.message;
-
-  useEffect(() => {
-    if (counter <= 0) return;
-    const timer = setTimeout(() => setCounter(counter - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [counter]);
 
   const sendCode = () => {
     if (!phoneValue) {
@@ -65,7 +59,7 @@ export default function LoginSmsPage() {
     setSending(true);
     sendUnifiedSms(phoneValue, 'LOGIN', captcha)
       .then(() => {
-        setCounter(COUNTDOWN);
+        startCountdown();
         setSmsError(null);
         // Why: 票据消费即焚——发码成功后旧 captchaId 已焚，强制重输新图
         setCaptcha(null);

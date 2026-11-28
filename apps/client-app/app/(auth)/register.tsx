@@ -3,7 +3,7 @@
 // 满足 CLAUDE.md 规则 #28 的 30% 门槛（外壳行数计入 AuthShell.tsx）
 // Fix-16: 替换 PageHeader 为 AuthShell + 手机号 + 验证码 + 密码 + 确认密码
 // CP-FIX-2.3: 表单迁移到 react-hook-form + zod（规则 9）
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View, Text, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -15,6 +15,7 @@ import { StatusBarConfig } from '@/components/layout/StatusBar';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { AuthShell } from '@/components/business/AuthShell';
 import { useAuth, BlockedError } from '@/hooks/useAuth';
+import { useSmsCountdown } from '@/hooks/useSmsCountdown';
 import { toast } from '@/store/toastStore';
 import { FormInput } from '@/forms';
 import { toApiErrorText } from '@/utils/apiError';
@@ -22,8 +23,6 @@ import { PHONE_PREFIX } from '@/components/ui/PhonePrefix';
 import { CaptchaInput } from '@/components/business/CaptchaInput';
 import type { CaptchaPayload } from '@/services/auth';
 import { registerSchema, type RegisterValues } from '@/forms/schemas/auth';
-
-const COUNTDOWN = 60;
 
 // P29-D5: 密码强度分级——1 弱（<8 位或纯数字/纯字母）/ 2 中（8+ 含字母+数字）/ 3 强（8+ 字母+数字+特殊字符）
 export function passwordStrength(pwd: string): 1 | 2 | 3 {
@@ -45,10 +44,10 @@ const STRENGTH_HINT: Record<1 | 2 | 3, string> = {
 
 export default function RegisterPage() {
   const { colors } = useTheme();
+  const { counter, start: startCountdown } = useSmsCountdown();
   const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-  const [counter, setCounter] = useState(0);
   const [sending, setSending] = useState(false);
   const [registerError, setRegisterError] = useState<string | null>(null);
   // 批1: 图形码凭证——输满 4 位且票据在期才非 null（禁发条件之一，同 login-sms 批A2-2）
@@ -74,12 +73,6 @@ export default function RegisterPage() {
   const strength = passwordStrength(passwordValue ?? '');
   const agreedError = formState.errors.agreed?.message;
 
-  useEffect(() => {
-    if (counter <= 0) return;
-    const timer = setTimeout(() => setCounter(counter - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [counter]);
-
   const sendCode = () => {
     if (!phoneValue) {
       setRegisterError(t('auth.enterPhone'));
@@ -97,7 +90,7 @@ export default function RegisterPage() {
     // 批1: 发码迁 unified（scene REGISTER）——challengeId 由 useAuth 存 store
     sendUnifiedSms(phoneValue, 'REGISTER', captcha)
       .then(() => {
-        setCounter(COUNTDOWN);
+        startCountdown();
         setRegisterError(null);
         // Why: 票据消费即焚——发码成功后旧 captchaId 已焚，强制重输新图
         setCaptcha(null);
