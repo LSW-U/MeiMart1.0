@@ -495,63 +495,70 @@ export default function CheckoutPage() {
 
           {/* U6 支付 + 摘要紧凑分组（gap md），地址卡独立留 lg 间距 */}
           <View style={styles.detailGroup}>
-            {/* 缺货策略 + 订单备注合并分组卡（20261130 用户拍板：两张摘要卡分离感重，
-                收成一张卡上下两行 + hairline 分隔，行内边距同原 oosRow） */}
+            {/* 替换策略摘要行（20261129 用户拍板：平铺三选一收成「如遇缺货」摘要行 + 底部弹层，
+                视觉参照外部截图；策略枚举逻辑不变，选项交互移入 OutOfStockPolicySheet）
+                20261130 拍板：恢复两张独立摘要卡（合并分组卡方案还原） */}
             <View style={styles.section}>
-              <View
+              <Pressable
+                testID="checkout-oos-summary"
+                onPress={() => setShowOosSheet(true)}
+                accessibilityRole="button"
+                accessibilityLabel={t('checkout.outOfStock.label')}
                 style={[
                   styles.card,
+                  styles.oosSummaryRow,
                   {
                     backgroundColor: colors['surface-container-lowest'],
                     borderColor: colors['outline-variant'],
                   },
                 ]}
               >
-                <Pressable
-                  testID="checkout-oos-summary"
-                  onPress={() => setShowOosSheet(true)}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('checkout.outOfStock.label')}
-                  style={styles.oosSummaryRow}
-                >
-                  <Text style={[styles.paymentName, { color: colors['on-surface'] }]}>
-                    {t('checkout.outOfStock.label')}
+                <Text style={[styles.paymentName, { color: colors['on-surface'] }]}>
+                  {t('checkout.outOfStock.label')}
+                </Text>
+                <View style={styles.oosRight}>
+                  {/* 20261129 用户拍板：摘要文案与左侧 label 同字号（原 paymentSubtitle 10px 过小） */}
+                  <Text
+                    style={[styles.paymentName, { color: colors['on-surface-variant'] }]}
+                    numberOfLines={1}
+                  >
+                    {oosSummaryText}
                   </Text>
-                  <View style={styles.oosRight}>
-                    {/* 20261129 用户拍板：摘要文案与左侧 label 同字号（原 paymentSubtitle 10px 过小） */}
-                    <Text
-                      style={[styles.paymentName, { color: colors['on-surface-variant'] }]}
-                      numberOfLines={1}
-                    >
-                      {oosSummaryText}
-                    </Text>
-                    <Icon symbol="chevron_right" size={18} color={colors.outline} />
-                  </View>
-                </Pressable>
-                <View
-                  style={[styles.oosSummaryDivider, { backgroundColor: colors['outline-variant'] }]}
-                />
-                <Pressable
-                  testID="checkout-remark-summary"
-                  onPress={() => setShowRemarkSheet(true)}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('checkout.remark.label')}
-                  style={styles.oosSummaryRow}
-                >
-                  <Text style={[styles.paymentName, { color: colors['on-surface'] }]}>
-                    {t('checkout.remark.label')}
+                  <Icon symbol="chevron_right" size={18} color={colors.outline} />
+                </View>
+              </Pressable>
+            </View>
+
+            {/* 订单备注摘要行（20261130 改版：页内输入卡收成摘要行 + RemarkSheet 弹层；
+                20261130 拍板：恢复独立卡） */}
+            <View style={styles.section}>
+              <Pressable
+                testID="checkout-remark-summary"
+                onPress={() => setShowRemarkSheet(true)}
+                accessibilityRole="button"
+                accessibilityLabel={t('checkout.remark.label')}
+                style={[
+                  styles.card,
+                  styles.oosSummaryRow,
+                  {
+                    backgroundColor: colors['surface-container-lowest'],
+                    borderColor: colors['outline-variant'],
+                  },
+                ]}
+              >
+                <Text style={[styles.paymentName, { color: colors['on-surface'] }]}>
+                  {t('checkout.remark.label')}
+                </Text>
+                <View style={styles.oosRight}>
+                  <Text
+                    style={[styles.paymentName, { color: colors['on-surface-variant'] }]}
+                    numberOfLines={1}
+                  >
+                    {remark.trim() || t('checkout.remark.placeholder')}
                   </Text>
-                  <View style={styles.oosRight}>
-                    <Text
-                      style={[styles.paymentName, { color: colors['on-surface-variant'] }]}
-                      numberOfLines={1}
-                    >
-                      {remark.trim() || t('checkout.remark.placeholder')}
-                    </Text>
-                    <Icon symbol="chevron_right" size={18} color={colors.outline} />
-                  </View>
-                </Pressable>
-              </View>
+                  <Icon symbol="chevron_right" size={18} color={colors.outline} />
+                </View>
+              </Pressable>
             </View>
 
             {/* PAYMENT METHOD 区 */}
@@ -1104,9 +1111,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.sm,
-    padding: spacing.md,
   },
-  oosSummaryDivider: { height: StyleSheet.hairlineWidth },
   oosRight: {
     flexDirection: 'row',
     alignItems: 'center',
