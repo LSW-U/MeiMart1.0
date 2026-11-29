@@ -489,135 +489,6 @@ export default function CheckoutPage() {
 
           {/* U6 支付 + 摘要紧凑分组（gap md），地址卡独立留 lg 间距 */}
           <View style={styles.detailGroup}>
-            {/* PAYMENT METHOD 区 */}
-            <View style={styles.section}>
-              <Text style={[styles.sectionTitle, { color: colors['on-surface-variant'] }]}>
-                {t('checkout.section.paymentMethod')}
-              </Text>
-              <View style={styles.paymentList}>
-                {availableMethods.map((m) => {
-                  const selected = m.id === selectedMethod;
-                  return (
-                    <Pressable
-                      key={m.id}
-                      testID={`payment-${m.id}`}
-                      onPress={() => {
-                        userSelectedRef.current = true; // 手选哨兵：之后偏好/列表变化不再覆盖
-                        setSelectedMethod(m.id);
-                      }}
-                      style={({ pressed }) => [
-                        styles.paymentCard,
-                        {
-                          backgroundColor: colors['surface-container-lowest'],
-                          borderColor: selected ? colors.primary : colors['outline-variant'],
-                          borderWidth: selected ? 2 : 1,
-                        },
-                        pressed && { opacity: 0.85 },
-                      ]}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected }}
-                      accessibilityLabel={localize(m.name)}
-                    >
-                      <View style={styles.paymentLeft}>
-                        <View
-                          style={[
-                            styles.paymentIconBox,
-                            {
-                              backgroundColor: selected
-                                ? colors.primary + '14' // 原因：选中态 8% primary tint（'14'=0x14≈8% alpha），dark 自适应
-                                : colors['surface-container'],
-                            },
-                          ]}
-                        >
-                          <Icon
-                            symbol={m.icon}
-                            size={20}
-                            color={selected ? colors.primary : colors.secondary}
-                          />
-                        </View>
-                        <View style={styles.paymentText}>
-                          <Text style={[styles.paymentName, { color: colors['on-surface'] }]}>
-                            {localize(m.name)}
-                          </Text>
-                          {m.subtitle && (
-                            <Text
-                              style={[
-                                styles.paymentSubtitle,
-                                { color: colors['on-surface-variant'] },
-                              ]}
-                            >
-                              {localize(m.subtitle)}
-                            </Text>
-                          )}
-                        </View>
-                      </View>
-                      <Icon
-                        symbol={selected ? 'radio_button_checked' : 'radio_button_unchecked'}
-                        size={20}
-                        color={selected ? colors.primary : colors.outline}
-                      />
-                    </Pressable>
-                  );
-                })}
-                {/* 批B 占位渠道"即将上线"区：可见不可选（点击提示暂未开通），与后端 R2 下单拒绝同口径 */}
-                {comingSoonMethods.length > 0 && (
-                  <View
-                    testID="coming-soon-block"
-                    style={[styles.comingSoonBlock, { borderTopColor: colors['outline-variant'] }]}
-                  >
-                    <Text style={[styles.comingSoonTitle, { color: colors.outline }]}>
-                      {t('payment.methods.comingSoonTitle')}
-                    </Text>
-                    {comingSoonMethods.map((m) => (
-                      <Pressable
-                        key={m.id}
-                        testID={`payment-${m.id}`}
-                        onPress={() => toast.info(t('payment.methods.comingSoonHint'))}
-                        accessibilityRole="button"
-                        // C-P3-1（批4）：占位渠道卡 a11y 语义补「即将上线」状态（原仅渠道名）
-                        accessibilityLabel={`${localize(m.name)} — ${t('payment.methods.comingSoonHint')}`}
-                        style={({ pressed }) => [
-                          styles.paymentCard,
-                          styles.comingSoonCard,
-                          { backgroundColor: colors['surface-container-lowest'] },
-                          pressed && { opacity: 0.85 },
-                        ]}
-                      >
-                        <View style={styles.paymentLeft}>
-                          <View
-                            style={[
-                              styles.paymentIconBox,
-                              { backgroundColor: colors['surface-container'] },
-                            ]}
-                          >
-                            <Icon symbol={m.icon} size={20} color={colors.outline} />
-                          </View>
-                          <View style={styles.paymentText}>
-                            <Text
-                              style={[styles.paymentName, { color: colors['on-surface-variant'] }]}
-                            >
-                              {localize(m.name)}
-                            </Text>
-                            {m.subtitle && (
-                              <Text
-                                style={[
-                                  styles.paymentSubtitle,
-                                  { color: colors['on-surface-variant'] },
-                                ]}
-                              >
-                                {localize(m.subtitle)}
-                              </Text>
-                            )}
-                          </View>
-                        </View>
-                        <Icon symbol="hourglass_top" size={18} color={colors.outline} />
-                      </Pressable>
-                    ))}
-                  </View>
-                )}
-              </View>
-            </View>
-
             {/* 替换品批1（2026-10-29 D9/D13）：缺货替换策略选择卡 */}
             <View style={styles.section}>
               <Text style={[styles.sectionTitle, { color: colors['on-surface-variant'] }]}>
@@ -755,6 +626,135 @@ export default function CheckoutPage() {
                   accessibilityLabel={t('checkout.remark.label')}
                   style={[styles.remarkInput, { color: colors['on-surface'] }]}
                 />
+              </View>
+            </View>
+
+            {/* PAYMENT METHOD 区 */}
+            <View style={styles.section}>
+              <Text style={[styles.sectionTitle, { color: colors['on-surface-variant'] }]}>
+                {t('checkout.section.paymentMethod')}
+              </Text>
+              <View style={styles.paymentList}>
+                {availableMethods.map((m) => {
+                  const selected = m.id === selectedMethod;
+                  return (
+                    <Pressable
+                      key={m.id}
+                      testID={`payment-${m.id}`}
+                      onPress={() => {
+                        userSelectedRef.current = true; // 手选哨兵：之后偏好/列表变化不再覆盖
+                        setSelectedMethod(m.id);
+                      }}
+                      style={({ pressed }) => [
+                        styles.paymentCard,
+                        {
+                          backgroundColor: colors['surface-container-lowest'],
+                          borderColor: selected ? colors.primary : colors['outline-variant'],
+                          borderWidth: selected ? 2 : 1,
+                        },
+                        pressed && { opacity: 0.85 },
+                      ]}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected }}
+                      accessibilityLabel={localize(m.name)}
+                    >
+                      <View style={styles.paymentLeft}>
+                        <View
+                          style={[
+                            styles.paymentIconBox,
+                            {
+                              backgroundColor: selected
+                                ? colors.primary + '14' // 原因：选中态 8% primary tint（'14'=0x14≈8% alpha），dark 自适应
+                                : colors['surface-container'],
+                            },
+                          ]}
+                        >
+                          <Icon
+                            symbol={m.icon}
+                            size={20}
+                            color={selected ? colors.primary : colors.secondary}
+                          />
+                        </View>
+                        <View style={styles.paymentText}>
+                          <Text style={[styles.paymentName, { color: colors['on-surface'] }]}>
+                            {localize(m.name)}
+                          </Text>
+                          {m.subtitle && (
+                            <Text
+                              style={[
+                                styles.paymentSubtitle,
+                                { color: colors['on-surface-variant'] },
+                              ]}
+                            >
+                              {localize(m.subtitle)}
+                            </Text>
+                          )}
+                        </View>
+                      </View>
+                      <Icon
+                        symbol={selected ? 'radio_button_checked' : 'radio_button_unchecked'}
+                        size={20}
+                        color={selected ? colors.primary : colors.outline}
+                      />
+                    </Pressable>
+                  );
+                })}
+                {/* 批B 占位渠道"即将上线"区：可见不可选（点击提示暂未开通），与后端 R2 下单拒绝同口径 */}
+                {comingSoonMethods.length > 0 && (
+                  <View
+                    testID="coming-soon-block"
+                    style={[styles.comingSoonBlock, { borderTopColor: colors['outline-variant'] }]}
+                  >
+                    <Text style={[styles.comingSoonTitle, { color: colors.outline }]}>
+                      {t('payment.methods.comingSoonTitle')}
+                    </Text>
+                    {comingSoonMethods.map((m) => (
+                      <Pressable
+                        key={m.id}
+                        testID={`payment-${m.id}`}
+                        onPress={() => toast.info(t('payment.methods.comingSoonHint'))}
+                        accessibilityRole="button"
+                        // C-P3-1（批4）：占位渠道卡 a11y 语义补「即将上线」状态（原仅渠道名）
+                        accessibilityLabel={`${localize(m.name)} — ${t('payment.methods.comingSoonHint')}`}
+                        style={({ pressed }) => [
+                          styles.paymentCard,
+                          styles.comingSoonCard,
+                          { backgroundColor: colors['surface-container-lowest'] },
+                          pressed && { opacity: 0.85 },
+                        ]}
+                      >
+                        <View style={styles.paymentLeft}>
+                          <View
+                            style={[
+                              styles.paymentIconBox,
+                              { backgroundColor: colors['surface-container'] },
+                            ]}
+                          >
+                            <Icon symbol={m.icon} size={20} color={colors.outline} />
+                          </View>
+                          <View style={styles.paymentText}>
+                            <Text
+                              style={[styles.paymentName, { color: colors['on-surface-variant'] }]}
+                            >
+                              {localize(m.name)}
+                            </Text>
+                            {m.subtitle && (
+                              <Text
+                                style={[
+                                  styles.paymentSubtitle,
+                                  { color: colors['on-surface-variant'] },
+                                ]}
+                              >
+                                {localize(m.subtitle)}
+                              </Text>
+                            )}
+                          </View>
+                        </View>
+                        <Icon symbol="hourglass_top" size={18} color={colors.outline} />
+                      </Pressable>
+                    ))}
+                  </View>
+                )}
               </View>
             </View>
 
