@@ -27,6 +27,7 @@ import { ErrorState } from '@/components/feedback/ErrorState';
 import { Icon } from '@/components/ui/Icon';
 import { SafeImage } from '@/components/ui/SafeImage/SafeImage';
 import { CouponPicker } from '@/components/business/CouponPicker/CouponPicker';
+import { OutOfStockPolicySheet } from '@/components/business/OutOfStockPolicySheet';
 import { CheckoutAddressModal } from '@/components/business/CheckoutAddressModal/CheckoutAddressModal';
 import {
   useCart,
@@ -93,6 +94,8 @@ export default function CheckoutPage() {
   // Why: real 模式选券 —— selectedCouponCode 驱动 preview 重查（key 含 couponCode），后端聚合 discount
   const [selectedCouponCode, setSelectedCouponCode] = useState<string | undefined>(undefined);
   const [showCouponModal, setShowCouponModal] = useState(false);
+  // 缺货策略弹层（20261129：摘要行 + action sheet 改版）
+  const [showOosSheet, setShowOosSheet] = useState(false);
   // 业务增强批1 5.5：页内快速新增地址 Modal（保存后自动选中，留在 checkout）
   const [addressModalVisible, setAddressModalVisible] = useState(false);
   // Why: 券列表（Modal 数据源，real + mock 都拉，mock 走 mockDb 适配）
@@ -164,7 +167,7 @@ export default function CheckoutPage() {
   const [remark, setRemark] = useState('');
   // SPECIFY 切换时初始化白名单 = 当前选中项的 skuId（自身默认可替换为同 SKU 缺货时的同款是非法的，
   // 后端会拒自指；这里给用户从购物车里挑其他品的起点——默认全不选，用户至少勾一个才能提交）
-  const toggleSpecPick = (skuId: string | undefined) => {
+  const toggleSpecPick = (skuId: string | null | undefined) => {
     if (!skuId) return;
     setAllowedSkuIds((prev) =>
       prev.includes(skuId) ? prev.filter((id) => id !== skuId) : [...prev, skuId],
@@ -172,6 +175,13 @@ export default function CheckoutPage() {
   };
   // 提交守卫：SPECIFY 必须至少勾 1 个白名单 SKU（与后端 superRefine 同口径的前置拦截）
   const specifyInvalid = replacementPolicy === 'SPECIFY' && allowedSkuIds.length === 0;
+  // 摘要行右侧文案（20261129 改版）：SPECIFY 带已选件数，其余复用弹层选项文案
+  const oosSummaryText =
+    replacementPolicy === 'SPECIFY'
+      ? t('checkout.outOfStock.summarySpecify', { count: allowedSkuIds.length })
+      : t(
+          replacementPolicy === 'NONE' ? 'checkout.replacement.none' : 'checkout.replacement.allow',
+        );
 
   // Why: 批B 支付枚举补位（微信支付预留）— available=false 为占位渠道（WECHAT_GLOBAL/ALIPAY_CN/
   // LOCAL_PSP），渲染到"即将上线"区且不可选中（点击提示暂未开通）；后端 createOrder 同口径拒绝（R2）。
@@ -489,111 +499,36 @@ export default function CheckoutPage() {
 
           {/* U6 支付 + 摘要紧凑分组（gap md），地址卡独立留 lg 间距 */}
           <View style={styles.detailGroup}>
-            {/* 替换品批1（2026-10-29 D9/D13）：缺货替换策略选择卡 */}
+            {/* 替换策略摘要行（20261129 用户拍板：平铺三选一收成「如遇缺货」摘要行 + 底部弹层，
+                视觉参照外部截图；策略枚举/白名单逻辑不变，选项交互移入 OutOfStockPolicySheet） */}
             <View style={styles.section}>
-              <Text style={[styles.sectionTitle, { color: colors['on-surface-variant'] }]}>
-                {t('checkout.replacement.sectionTitle')}
-              </Text>
-              <View
+              <Pressable
+                testID="checkout-oos-summary"
+                onPress={() => setShowOosSheet(true)}
+                accessibilityRole="button"
+                accessibilityLabel={t('checkout.outOfStock.label')}
                 style={[
                   styles.card,
+                  styles.oosRow,
                   {
                     backgroundColor: colors['surface-container-lowest'],
                     borderColor: colors['outline-variant'],
                   },
                 ]}
               >
-                {(
-                  [
-                    {
-                      key: 'ALLOW',
-                      labelKey: 'checkout.replacement.allow',
-                      descKey: 'checkout.replacement.allowDesc',
-                    },
-                    {
-                      key: 'SPECIFY',
-                      labelKey: 'checkout.replacement.specify',
-                      descKey: 'checkout.replacement.specifyDesc',
-                    },
-                    {
-                      key: 'NONE',
-                      labelKey: 'checkout.replacement.none',
-                      descKey: 'checkout.replacement.noneDesc',
-                    },
-                  ] as const
-                ).map((opt) => {
-                  const selected = replacementPolicy === opt.key;
-                  return (
-                    <Pressable
-                      key={opt.key}
-                      testID={`replacement-policy-${opt.key}`}
-                      onPress={() => {
-                        setReplacementPolicy(opt.key);
-                      }}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected }}
-                      style={styles.replacementOptionRow}
-                    >
-                      <Icon
-                        symbol={selected ? 'radio_button_checked' : 'radio_button_unchecked'}
-                        size={20}
-                        color={selected ? colors.primary : colors.outline}
-                      />
-                      <View style={styles.replacementOptionText}>
-                        <Text style={[styles.paymentName, { color: colors['on-surface'] }]}>
-                          {t(opt.labelKey)}
-                        </Text>
-                        <Text
-                          style={[styles.paymentSubtitle, { color: colors['on-surface-variant'] }]}
-                        >
-                          {t(opt.descKey)}
-                        </Text>
-                      </View>
-                    </Pressable>
-                  );
-                })}
-                {replacementPolicy === 'SPECIFY' && (
-                  <View
-                    style={[styles.specPickerBox, { borderTopColor: colors['outline-variant'] }]}
+                <Text style={[styles.paymentName, { color: colors['on-surface'] }]}>
+                  {t('checkout.outOfStock.label')}
+                </Text>
+                <View style={styles.oosRight}>
+                  <Text
+                    style={[styles.paymentSubtitle, { color: colors['on-surface-variant'] }]}
+                    numberOfLines={1}
                   >
-                    <Text style={[styles.paymentSubtitle, { color: colors['on-surface-variant'] }]}>
-                      {t('checkout.replacement.pickHint', { count: allowedSkuIds.length })}
-                    </Text>
-                    {selectedItems.map((item) => {
-                      const picked =
-                        item.product.defaultSkuId != null &&
-                        allowedSkuIds.includes(item.product.defaultSkuId);
-                      return (
-                        <Pressable
-                          key={item.id}
-                          testID={`spec-pick-${item.id}`}
-                          onPress={() => toggleSpecPick(item.product.defaultSkuId)}
-                          accessibilityRole="checkbox"
-                          accessibilityState={{ checked: picked }}
-                          style={styles.replacementOptionRow}
-                        >
-                          <Icon
-                            symbol={picked ? 'check_box' : 'check_box_outline_blank'}
-                            size={20}
-                            color={picked ? colors.primary : colors.outline}
-                          />
-                          <Text
-                            style={[styles.paymentName, { color: colors['on-surface'] }]}
-                            numberOfLines={1}
-                          >
-                            {localize(item.product.name)}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                    {specifyInvalid && (
-                      <Text style={[styles.stockWarn, { color: colors.semantic.warning }]}>
-                        {t('checkout.replacement.specifyEmpty')}
-                      </Text>
-                    )}
-                  </View>
-                )}
-              </View>
+                    {oosSummaryText}
+                  </Text>
+                  <Icon symbol="chevron_right" size={18} color={colors.outline} />
+                </View>
+              </Pressable>
             </View>
 
             {/* 订单备注（20261129 补全链路：HTML 原型无此设计，新增朴素输入框，后端截断 200 字） */}
@@ -989,6 +924,21 @@ export default function CheckoutPage() {
         visible={addressModalVisible}
         onClose={() => setAddressModalVisible(false)}
       />
+      {/* 缺货策略弹层（20261129 改版）：三选项单选 + SPECIFY 白名单展开；选中即生效 */}
+      <OutOfStockPolicySheet
+        visible={showOosSheet}
+        onClose={() => setShowOosSheet(false)}
+        policy={replacementPolicy}
+        onPolicyChange={setReplacementPolicy}
+        allowedSkuIds={allowedSkuIds}
+        onToggleSku={toggleSpecPick}
+        specifyInvalid={specifyInvalid}
+        items={selectedItems.map((i) => ({
+          id: i.id,
+          name: localize(i.product.name),
+          defaultSkuId: i.product.defaultSkuId,
+        }))}
+      />
     </SafeAreaWrapper>
   );
 }
@@ -1132,27 +1082,25 @@ const styles = StyleSheet.create({
 
   // Order Summary
   summaryBody: { gap: spacing.sm },
-  // 替换品批1：策略选择卡（radio 行 + SPECIFY 选品盒）
-  replacementOptionRow: {
+  // 替换策略摘要行（20261129 改版：平铺卡收成一行 + 弹层；选项交互在 OutOfStockPolicySheet）
+  oosRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: spacing.sm,
-    paddingVertical: spacing.xs,
   },
-  replacementOptionText: { flex: 1 },
+  oosRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    flexShrink: 1,
+  },
   // 订单备注输入框（20261129）：multiline 自高，无固定行数
   remarkInput: {
     ...typography['body-md'],
     minHeight: 72,
     textAlignVertical: 'top',
     padding: 0, // 卡片已给 padding，清 TextInput 默认内边距对齐
-  },
-  specPickerBox: {
-    marginTop: spacing.xs,
-    paddingTop: spacing.xs,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    // 批1 D9：分隔线语义化 → outline-variant token（原 rgba(0,0,0,0.08) 直写；漂移：半透明→opaque token，调度已接受 20261128）——渲染期 :680 inline 注入
-    gap: spacing.xs,
   },
   summaryRow: {
     flexDirection: 'row',

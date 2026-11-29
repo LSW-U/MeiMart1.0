@@ -894,15 +894,16 @@
     "orderFailed": "Falha ao fazer o pedido. Tente novamente.",
     "orderPlaced": "Pedido feito com sucesso",
     "replacement": {
-      "sectionTitle": "Se itens estiverem esgotados",
       "allow": "Aceitar substituição sugerida",
-      "allowDesc": "O armazém pode substituir por item similar pelo mesmo preço ou menor",
       "specify": "Escolher substituições permitidas",
-      "specifyDesc": "Selecione quais itens o armazém pode substituir",
       "none": "Apenas reembolso",
-      "noneDesc": "Sem substituição — itens esgotados são reembolsados",
       "pickHint": "Escolha itens de substituição permitidos ({{count}} selecionados)",
       "specifyEmpty": "Escolha pelo menos um item, ou mude de opção"
+    },
+    "outOfStock": {
+      "label": "Em caso de falta de estoque",
+      "title": "Em caso de falta de estoque",
+      "summarySpecify": "Escolher substituições permitidas ({{count}} selecionados)"
     },
     "remark": {
       "label": "Nota do pedido",

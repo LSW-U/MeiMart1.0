@@ -894,15 +894,16 @@
     "orderFailed": "Failed to place order. Please try again.",
     "orderPlaced": "Order placed successfully",
     "replacement": {
-      "sectionTitle": "If items are out of stock",
       "allow": "Accept suggested replacement",
-      "allowDesc": "Warehouse may swap with a similar item at the same or lower price",
       "specify": "Choose allowed replacements",
-      "specifyDesc": "Pick which items the warehouse may substitute",
       "none": "Refund only",
-      "noneDesc": "No replacement — out-of-stock items are refunded",
       "pickHint": "Pick allowed replacement items ({{count}} selected)",
       "specifyEmpty": "Pick at least one replacement item, or switch to another option"
+    },
+    "outOfStock": {
+      "label": "If items are out of stock",
+      "title": "If items are out of stock",
+      "summarySpecify": "Pick allowed replacements ({{count}} selected)"
     },
     "remark": {
       "label": "Order note",

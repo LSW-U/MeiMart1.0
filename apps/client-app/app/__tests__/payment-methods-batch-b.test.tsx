@@ -445,8 +445,8 @@ describe('批1 T3 支付方式接线验收', () => {
       expect(card.props.accessibilityRole).toBe('button');
     }
     // 全空时可选区无任何 radio 卡（COD 也被标 available:false）
-    // 替换品批1：checkout 新增替换策略卡也用 radio role——本断言收窄到「支付渠道」分区
-    //（策略卡 testID=replacement-policy-*，不在 payment-<id> 命名空间）
+    // 替换品批1：checkout 曾有替换策略 radio 卡（20261129 改版已收成摘要行+弹层，radio 移入
+    // OutOfStockPolicySheet 组件不挂页面）——filter 兜底保留防回归，注释同步现状
     const paymentRadios = screen
       .queryAllByRole('radio')
       .filter((r) => !String(r.props.testID ?? '').startsWith('replacement-policy-'));

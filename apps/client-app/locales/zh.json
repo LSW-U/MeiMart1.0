@@ -894,15 +894,16 @@
     "orderFailed": "下单失败，请重试",
     "orderPlaced": "下单成功",
     "replacement": {
-      "sectionTitle": "商品缺货时",
       "allow": "接受仓库建议的替换品",
-      "allowDesc": "仓库可用同价或更低价的相近商品替换",
       "specify": "自选可接受的替换品",
-      "specifyDesc": "勾选允许仓库替换的商品范围",
       "none": "仅退款",
-      "noneDesc": "不替换，缺货商品直接退款",
       "pickHint": "勾选允许的替换品（已选 {{count}}）",
       "specifyEmpty": "请至少勾选一个替换品，或改选其他选项"
+    },
+    "outOfStock": {
+      "label": "如遇缺货",
+      "title": "如遇缺货",
+      "summarySpecify": "指定可替换的商品（已选 {{count}} 件）"
     },
     "remark": {
       "label": "订单备注",
