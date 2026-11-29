@@ -902,7 +902,13 @@
     },
     "remark": {
       "label": "订单备注",
-      "placeholder": "如：放门口即可，无需联系"
+      "placeholder": "如：放门口即可，无需联系",
+      "presets": {
+        "door": "放门口即可",
+        "frontDesk": "放前台/代收点",
+        "noCall": "无需联系",
+        "callFirst": "送达前请先来电"
+      }
     },
     "addressModal": {
       "title": "新增地址",

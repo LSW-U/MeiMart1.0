@@ -3,9 +3,13 @@ import { TextInput, View, Text, Pressable, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme, spacing, typography, borderRadius } from '@/theme';
 import { Modal } from '@/components/ui/Modal/Modal';
+import { Button } from '@/components/ui/Button';
 import type { RemarkSheetProps } from './RemarkSheet.types';
 
 const MAX_LEN = 200; // 与后端落库截断口径一致
+
+// 快捷备注预设（20261130 用户拍板：一键填充）。key 对应 checkout.remark.presets.<key> 四语 i18n
+const PRESET_KEYS = ['door', 'frontDesk', 'noCall', 'callFirst'] as const;
 
 // Why: 订单备注底部弹层（20261130 用户拍板：checkout 页内输入卡收成摘要行 + 弹层）。
 //      草稿态：打开时快照 value，编辑走 draft，「保存」才回写 onChange 并关闭；
@@ -15,11 +19,7 @@ export function RemarkSheet({ visible, onClose, value, onChange, testID }: Remar
   const { t } = useTranslation();
   // Why: visible 升起时同步草稿（快照）；关闭期间不重置（弹层不渲染输入框，无闪烁问题）
   const [draft, setDraft] = useState(value);
-  if (visible && draft !== value && !draft) {
-    // 首次打开对齐外部值（visible 由父层控制，这里仅防御性同步空草稿）
-    setDraft(value);
-  }
-  // Why: 每次打开都以最新 value 起草（onShow 不可用，用渲染期同步——visible 翻转时 value 已是最新）
+  // Why: 每次打开都以最新 value 起草（渲染期同步——visible 翻转时 value 已是最新）
   const [lastVisible, setLastVisible] = useState(visible);
   if (visible !== lastVisible) {
     setLastVisible(visible);
@@ -39,19 +39,15 @@ export function RemarkSheet({ visible, onClose, value, onChange, testID }: Remar
       title={t('checkout.remark.label')}
       testID={testID}
       footer={
-        <Pressable
-          testID="remark-save"
+        // Why: 用 ui/Button（fullWidth 固定高度）——原自定义 saveBtn 在 Modal footer
+        // row 容器里被拉伸成窄高条（用户截图实证变形），CheckoutAddressModal 同款用法无此问题
+        <Button
+          label={t('common.save')}
+          variant="primary"
+          fullWidth
           onPress={save}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.save')}
-          style={({ pressed }) => [
-            styles.saveBtn,
-            { backgroundColor: colors.primary },
-            pressed && { opacity: 0.85 },
-          ]}
-        >
-          <Text style={[styles.saveText, { color: colors['on-primary'] }]}>{t('common.save')}</Text>
-        </Pressable>
+          testID="remark-save"
+        />
       }
     >
       <View>
@@ -77,6 +73,42 @@ export function RemarkSheet({ visible, onClose, value, onChange, testID }: Remar
         <Text style={[styles.counter, { color: colors.outline }]}>
           {draft.length}/{MAX_LEN}
         </Text>
+        {/* 快捷备注 chips（20261130）：点选直接填入（覆盖式），再次点同 chip 清空恢复；
+            当前 draft 恰等于某预设时该 chip 高亮（primary 描边+字色） */}
+        <View style={styles.chipWrap}>
+          {PRESET_KEYS.map((key) => {
+            const presetText = t(`checkout.remark.presets.${key}`);
+            const active = draft === presetText;
+            return (
+              <Pressable
+                key={key}
+                testID={`remark-preset-${key}`}
+                onPress={() => setDraft(active ? '' : presetText)}
+                accessibilityRole="button"
+                accessibilityLabel={presetText}
+                accessibilityState={{ selected: active }}
+                style={[
+                  styles.chip,
+                  {
+                    borderColor: active ? colors.primary : colors['outline-variant'],
+                    backgroundColor: active
+                      ? colors.primary + '14' // 原因：选中态 8% primary tint（'14'≈0x14），与支付卡选中同口径
+                      : colors['surface-container'],
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.chipText,
+                    { color: active ? colors.primary : colors['on-surface-variant'] },
+                  ]}
+                >
+                  {presetText}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
     </Modal>
   );
@@ -96,11 +128,17 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     marginTop: spacing.xs,
   },
-  saveBtn: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: spacing.md,
-    borderRadius: borderRadius.xl,
+  chipWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
   },
-  saveText: { ...typography['body-md'], fontWeight: '700' },
+  chip: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.xl,
+    borderWidth: 1,
+  },
+  chipText: { ...typography['body-sm'] },
 });

@@ -38,4 +38,24 @@ describe('RemarkSheet', () => {
     fireEvent.changeText(screen.getByTestId('remark-input'), long);
     expect(screen.getByTestId('remark-input').props.value).toHaveLength(200);
   });
+
+  // 20261130 快捷备注 chips
+  it('渲染 4 个快捷预设 chip，点击直接填入输入框', () => {
+    setup();
+    for (const key of ['door', 'frontDesk', 'noCall', 'callFirst']) {
+      expect(screen.getByTestId(`remark-preset-${key}`)).toBeTruthy();
+    }
+    fireEvent.press(screen.getByTestId('remark-preset-door'));
+    // 覆盖式填入：输入框值 = 预设文案（t mock 返回 key 本身）
+    expect(screen.getByTestId('remark-input').props.value).toBe('checkout.remark.presets.door');
+  });
+
+  it('点击已选中的 chip 再点一次清空恢复', () => {
+    setup();
+    const chip = screen.getByTestId('remark-preset-door');
+    fireEvent.press(chip);
+    expect(screen.getByTestId('remark-input').props.value).toBeTruthy();
+    fireEvent.press(chip);
+    expect(screen.getByTestId('remark-input').props.value).toBe('');
+  });
 });

@@ -495,69 +495,63 @@ export default function CheckoutPage() {
 
           {/* U6 支付 + 摘要紧凑分组（gap md），地址卡独立留 lg 间距 */}
           <View style={styles.detailGroup}>
-            {/* 替换策略摘要行（20261129 用户拍板：平铺三选一收成「如遇缺货」摘要行 + 底部弹层，
-                视觉参照外部截图；策略枚举/白名单逻辑不变，选项交互移入 OutOfStockPolicySheet） */}
+            {/* 缺货策略 + 订单备注合并分组卡（20261130 用户拍板：两张摘要卡分离感重，
+                收成一张卡上下两行 + hairline 分隔，行内边距同原 oosRow） */}
             <View style={styles.section}>
-              <Pressable
-                testID="checkout-oos-summary"
-                onPress={() => setShowOosSheet(true)}
-                accessibilityRole="button"
-                accessibilityLabel={t('checkout.outOfStock.label')}
+              <View
                 style={[
                   styles.card,
-                  styles.oosRow,
                   {
                     backgroundColor: colors['surface-container-lowest'],
                     borderColor: colors['outline-variant'],
                   },
                 ]}
               >
-                <Text style={[styles.paymentName, { color: colors['on-surface'] }]}>
-                  {t('checkout.outOfStock.label')}
-                </Text>
-                <View style={styles.oosRight}>
-                  {/* 20261129 用户拍板：摘要文案与左侧 label 同字号（原 paymentSubtitle 10px 过小） */}
-                  <Text
-                    style={[styles.paymentName, { color: colors['on-surface-variant'] }]}
-                    numberOfLines={1}
-                  >
-                    {oosSummaryText}
+                <Pressable
+                  testID="checkout-oos-summary"
+                  onPress={() => setShowOosSheet(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('checkout.outOfStock.label')}
+                  style={styles.oosSummaryRow}
+                >
+                  <Text style={[styles.paymentName, { color: colors['on-surface'] }]}>
+                    {t('checkout.outOfStock.label')}
                   </Text>
-                  <Icon symbol="chevron_right" size={18} color={colors.outline} />
-                </View>
-              </Pressable>
-            </View>
-
-            {/* 订单备注（20261130 改版：页内 72px 输入卡收成摘要行 + RemarkSheet 弹层，
-                同「如遇缺货」摘要行模式；未填显 placeholder 灰字，已填显内容单行截断） */}
-            <View style={styles.section}>
-              <Pressable
-                testID="checkout-remark-summary"
-                onPress={() => setShowRemarkSheet(true)}
-                accessibilityRole="button"
-                accessibilityLabel={t('checkout.remark.label')}
-                style={[
-                  styles.card,
-                  styles.oosRow,
-                  {
-                    backgroundColor: colors['surface-container-lowest'],
-                    borderColor: colors['outline-variant'],
-                  },
-                ]}
-              >
-                <Text style={[styles.paymentName, { color: colors['on-surface'] }]}>
-                  {t('checkout.remark.label')}
-                </Text>
-                <View style={styles.oosRight}>
-                  <Text
-                    style={[styles.paymentName, { color: colors['on-surface-variant'] }]}
-                    numberOfLines={1}
-                  >
-                    {remark.trim() || t('checkout.remark.placeholder')}
+                  <View style={styles.oosRight}>
+                    {/* 20261129 用户拍板：摘要文案与左侧 label 同字号（原 paymentSubtitle 10px 过小） */}
+                    <Text
+                      style={[styles.paymentName, { color: colors['on-surface-variant'] }]}
+                      numberOfLines={1}
+                    >
+                      {oosSummaryText}
+                    </Text>
+                    <Icon symbol="chevron_right" size={18} color={colors.outline} />
+                  </View>
+                </Pressable>
+                <View
+                  style={[styles.oosSummaryDivider, { backgroundColor: colors['outline-variant'] }]}
+                />
+                <Pressable
+                  testID="checkout-remark-summary"
+                  onPress={() => setShowRemarkSheet(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('checkout.remark.label')}
+                  style={styles.oosSummaryRow}
+                >
+                  <Text style={[styles.paymentName, { color: colors['on-surface'] }]}>
+                    {t('checkout.remark.label')}
                   </Text>
-                  <Icon symbol="chevron_right" size={18} color={colors.outline} />
-                </View>
-              </Pressable>
+                  <View style={styles.oosRight}>
+                    <Text
+                      style={[styles.paymentName, { color: colors['on-surface-variant'] }]}
+                      numberOfLines={1}
+                    >
+                      {remark.trim() || t('checkout.remark.placeholder')}
+                    </Text>
+                    <Icon symbol="chevron_right" size={18} color={colors.outline} />
+                  </View>
+                </Pressable>
+              </View>
             </View>
 
             {/* PAYMENT METHOD 区 */}
@@ -1103,13 +1097,16 @@ const styles = StyleSheet.create({
 
   // Order Summary
   summaryBody: { gap: spacing.sm },
-  // 替换策略摘要行（20261129 改版：平铺卡收成一行 + 弹层；选项交互在 OutOfStockPolicySheet）
-  oosRow: {
+  // 摘要行（20261130 合并分组卡：缺货策略+订单备注上下两行共用；选项交互在弹层）
+  // ⚠️ 命名避开已有 summaryRow/summaryDivider（SUMMARY 区同名样式），前缀 oos 区分
+  oosSummaryRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.sm,
+    padding: spacing.md,
   },
+  oosSummaryDivider: { height: StyleSheet.hairlineWidth },
   oosRight: {
     flexDirection: 'row',
     alignItems: 'center',

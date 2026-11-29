@@ -902,7 +902,13 @@
     },
     "remark": {
       "label": "Nota do pedido",
-      "placeholder": "ex.: deixar à porta"
+      "placeholder": "ex.: deixar à porta",
+      "presets": {
+        "door": "Deixar à porta",
+        "frontDesk": "Deixar na recepção",
+        "noCall": "Não precisa ligar",
+        "callFirst": "Ligar antes de chegar"
+      }
     },
     "addressModal": {
       "title": "Novo endereço",

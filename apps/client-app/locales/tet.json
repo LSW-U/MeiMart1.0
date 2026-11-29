@@ -902,7 +902,13 @@
     },
     "remark": {
       "label": "Nota pedidu",
-      "placeholder": "Ez.: deke iha porta, la presiza kontakta"
+      "placeholder": "Ez.: deke iha porta, la presiza kontakta",
+      "presets": {
+        "door": "Hari iha oin uma",
+        "frontDesk": "Hari iha recepsaun",
+        "noCall": "La presiza liga",
+        "callFirst": "Liga antes de to'o"
+      }
     },
     "addressModal": {
       "title": "Enderesu foun",

@@ -902,7 +902,13 @@
     },
     "remark": {
       "label": "Order note",
-      "placeholder": "e.g. leave at the door"
+      "placeholder": "e.g. leave at the door",
+      "presets": {
+        "door": "Leave at the door",
+        "frontDesk": "Leave at front desk / concierge",
+        "noCall": "No need to call me",
+        "callFirst": "Call me before arriving"
+      }
     },
     "addressModal": {
       "title": "New address",
