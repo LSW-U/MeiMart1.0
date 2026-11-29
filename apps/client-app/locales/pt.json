@@ -865,9 +865,7 @@
     },
     "placingOrder": "A fazer pedido...",
     "address": {
-      "changeA11y": "Alterar endereço",
-      "addNew": "Novo endereço",
-      "addNewA11y": "Adicionar novo endereço sem sair do checkout"
+      "changeA11y": "Alterar endereço"
     },
     "summary": {
       "subtotal": "Subtotal",

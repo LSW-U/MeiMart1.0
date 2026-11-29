@@ -45,7 +45,13 @@ export function OutOfStockPolicySheet({
                 onPress={() => onPolicyChange(opt.key)}
                 style={[
                   styles.optionRow,
-                  active && { backgroundColor: colors['primary-container'] },
+                  // 选中态（方案A 20261129）：透明底 + 主色描边 + 字变红——与 CouponPicker
+                  // 选中语义（描边加粗 + check_circle）同构；不用 primary-container 实底
+                  //（dark 模式是深红实底，深色文字撞底割裂）
+                  active && {
+                    borderColor: colors.primary,
+                    borderWidth: 2,
+                  },
                 ]}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: active }}
@@ -117,6 +123,9 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     borderRadius: borderRadius.md,
     gap: spacing.sm,
+    // 常态描边 1px（占位防选中 2px 时布局跳动；常态色 outline-variant，选中覆盖 primary）
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
   optionText: { ...typography['body-md'], fontWeight: '600', flexShrink: 1 },
   specBox: {

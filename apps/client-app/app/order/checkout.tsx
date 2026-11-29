@@ -481,21 +481,8 @@ export default function CheckoutPage() {
             )}
           </View>
 
-          {/* 业务增强批1 5.5：页内快速新增地址入口（不离开下单链路，Modal 内完成保存+自动选中；
-              只动地址区块，replacement 三选一区块不改动） */}
-          <Pressable
-            testID="checkout-add-address-entry"
-            onPress={() => setAddressModalVisible(true)}
-            hitSlop={8}
-            style={({ pressed }) => [styles.addAddressEntry, pressed && { opacity: 0.7 }]}
-            accessibilityRole="button"
-            accessibilityLabel={t('checkout.address.addNewA11y')}
-          >
-            <Icon symbol="add" size={16} color={colors.primary} />
-            <Text style={[styles.addAddressText, { color: colors.primary }]}>
-              {t('checkout.address.addNew')}
-            </Text>
-          </Pressable>
+          {/* 20261129 用户拍板：去掉「+ 新增地址」文字链入口——地址卡右上已有编辑入口，
+              CheckoutAddressModal 保留（更换地址路径仍可达），仅删页内文字链 */}
 
           {/* U6 支付 + 摘要紧凑分组（gap md），地址卡独立留 lg 间距 */}
           <View style={styles.detailGroup}>
@@ -520,8 +507,9 @@ export default function CheckoutPage() {
                   {t('checkout.outOfStock.label')}
                 </Text>
                 <View style={styles.oosRight}>
+                  {/* 20261129 用户拍板：摘要文案与左侧 label 同字号（原 paymentSubtitle 10px 过小） */}
                   <Text
-                    style={[styles.paymentSubtitle, { color: colors['on-surface-variant'] }]}
+                    style={[styles.paymentName, { color: colors['on-surface-variant'] }]}
                     numberOfLines={1}
                   >
                     {oosSummaryText}
@@ -1021,18 +1009,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   noAddress: { ...typography['body-md'], flex: 1 },
-  // 5.5 快速新增地址文字链（地址卡底部，与「更换」图标按钮并列入口）
-  addAddressEntry: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginTop: spacing.sm,
-    alignSelf: 'flex-start',
-  },
-  addAddressText: {
-    ...typography['body-sm'],
-    fontWeight: '600',
-  },
 
   // Payment
   paymentList: { gap: spacing.sm },

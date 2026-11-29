@@ -1,5 +1,8 @@
 /**
  * 业务增强批1 5.5 — checkout 快速新增地址 Modal
+ * （20261129 页内「新增地址」文字链入口已删，Modal 仍由地址卡编辑路径以外的
+ *   未来入口挂载；本套测试改挂 CheckoutAddressModal 组件（visible=true），
+ *   Modal 内交互断言原样保留——入口层断言随入口删除而失效，非回归。）
  *
  * 验证：
  *   1. 入口渲染（地址卡下「新增地址」文字链）→ 打开 Modal
@@ -12,7 +15,7 @@
 import React from 'react';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react-native';
 import { ThemeProvider } from '@/theme';
-import CheckoutPage from '../order/checkout';
+import { CheckoutAddressModal } from '@/components/business/CheckoutAddressModal/CheckoutAddressModal';
 
 const mockCreateOrder = { mutateAsync: jest.fn(), isPending: false };
 const mockClearCart = { mutateAsync: jest.fn().mockResolvedValue(undefined) };
@@ -169,8 +172,7 @@ describe('业务增强批1 5.5 checkout 快速新增地址', () => {
       },
     );
     const { toast } = require('@/store/toastStore');
-    render(<CheckoutPage />, { wrapper });
-    fireEvent.press(screen.getByTestId('checkout-add-address-entry'));
+    render(<CheckoutAddressModal visible onClose={jest.fn()} />, { wrapper });
     fireEvent.changeText(screen.getByTestId('checkout-address-name'), 'Maria Silva');
     fireEvent.changeText(screen.getByTestId('checkout-address-phone'), '77123456');
     fireEvent.changeText(screen.getByTestId('checkout-address-detail'), 'Rua de Lecidere');
@@ -194,8 +196,7 @@ describe('业务增强批1 5.5 checkout 快速新增地址', () => {
       },
     );
     const { toast } = require('@/store/toastStore');
-    render(<CheckoutPage />, { wrapper });
-    fireEvent.press(screen.getByTestId('checkout-add-address-entry'));
+    render(<CheckoutAddressModal visible onClose={jest.fn()} />, { wrapper });
     fireEvent.changeText(screen.getByTestId('checkout-address-name'), 'Maria Silva');
     fireEvent.changeText(screen.getByTestId('checkout-address-phone'), '77123456');
     fireEvent.changeText(screen.getByTestId('checkout-address-detail'), 'Rua de Lecidere');
@@ -206,8 +207,7 @@ describe('业务增强批1 5.5 checkout 快速新增地址', () => {
   });
 
   it('入口渲染 → 打开 Modal（姓名/电话/详情三字段 + 保存按钮）', () => {
-    render(<CheckoutPage />, { wrapper });
-    fireEvent.press(screen.getByTestId('checkout-add-address-entry'));
+    render(<CheckoutAddressModal visible onClose={jest.fn()} />, { wrapper });
     expect(screen.getByTestId('checkout-address-modal')).toBeTruthy();
     expect(screen.getByTestId('checkout-address-name')).toBeTruthy();
     expect(screen.getByTestId('checkout-address-phone')).toBeTruthy();
@@ -216,8 +216,7 @@ describe('业务增强批1 5.5 checkout 快速新增地址', () => {
   });
 
   it('智能识别：粘贴文本 → 解析回填姓名/电话/详情', async () => {
-    render(<CheckoutPage />, { wrapper });
-    fireEvent.press(screen.getByTestId('checkout-add-address-entry'));
+    render(<CheckoutAddressModal visible onClose={jest.fn()} />, { wrapper });
     fireEvent.press(screen.getByTestId('checkout-address-smart-entry'));
     fireEvent.changeText(
       screen.getByTestId('checkout-address-smart-input'),
@@ -231,8 +230,7 @@ describe('业务增强批1 5.5 checkout 快速新增地址', () => {
   });
 
   it('识别不出姓名/电话 → toast 错误，不回填', () => {
-    render(<CheckoutPage />, { wrapper });
-    fireEvent.press(screen.getByTestId('checkout-add-address-entry'));
+    render(<CheckoutAddressModal visible onClose={jest.fn()} />, { wrapper });
     fireEvent.press(screen.getByTestId('checkout-address-smart-entry'));
     fireEvent.changeText(screen.getByTestId('checkout-address-smart-input'), '!!!');
     fireEvent.press(screen.getByTestId('checkout-address-smart-parse'));
@@ -243,8 +241,8 @@ describe('业务增强批1 5.5 checkout 快速新增地址', () => {
   it('保存 → mutate 全字段 payload → onSuccess 自动选中 + 关 Modal 留在 checkout', async () => {
     const { useAddressSelectionStore } = jest.requireActual('@/store/addressSelectionStore');
     useAddressSelectionStore.getState().clear();
-    render(<CheckoutPage />, { wrapper });
-    fireEvent.press(screen.getByTestId('checkout-add-address-entry'));
+    const onClose = jest.fn();
+    render(<CheckoutAddressModal visible onClose={onClose} />, { wrapper });
     fireEvent.changeText(screen.getByTestId('checkout-address-name'), 'Maria Silva');
     fireEvent.changeText(screen.getByTestId('checkout-address-phone'), '77123456');
     fireEvent.changeText(screen.getByTestId('checkout-address-detail'), 'Rua de Lecidere');
@@ -266,22 +264,21 @@ describe('业务增强批1 5.5 checkout 快速新增地址', () => {
     await waitFor(() => {
       expect(useAddressSelectionStore.getState().selectedId).toBe('new-addr-1');
     });
-    // Modal 已关，仍留在 checkout（地址卡还在）
-    expect(screen.queryByTestId('checkout-address-modal')).toBeNull();
-    expect(screen.getByTestId('checkout-address')).toBeTruthy();
+    // 组件级测试：保存成功回调 onClose（页内由 checkout 关 Modal + 留在页，原集成断言
+    // 「Modal 消失 + 地址卡在」随入口删除改为 onClose 语义断言）
+    expect(onClose).toHaveBeenCalled();
     useAddressSelectionStore.getState().clear();
   });
 
   it('表单校验：空提交不触发 mutate', () => {
-    render(<CheckoutPage />, { wrapper });
-    fireEvent.press(screen.getByTestId('checkout-add-address-entry'));
+    render(<CheckoutAddressModal visible onClose={jest.fn()} />, { wrapper });
     fireEvent.press(screen.getByTestId('checkout-address-save'));
     expect(mockCreateMutate).not.toHaveBeenCalled();
   });
 
   it('取消分支：关闭 Modal 不触发 mutate', () => {
-    render(<CheckoutPage />, { wrapper });
-    fireEvent.press(screen.getByTestId('checkout-add-address-entry'));
+    const onClose = jest.fn();
+    render(<CheckoutAddressModal visible onClose={onClose} />, { wrapper });
     // Modal 组件 header close 按钮（common.close a11y label）
     const closeBtn = screen.root
       .findAll((n) => n.props.accessibilityRole === 'button')
@@ -289,6 +286,7 @@ describe('业务增强批1 5.5 checkout 快速新增地址', () => {
     expect(closeBtn).toBeTruthy();
     fireEvent.press(closeBtn!);
     expect(mockCreateMutate).not.toHaveBeenCalled();
-    expect(screen.queryByTestId('checkout-address-modal')).toBeNull();
+    // 组件级断言：取消回调 onClose（页内由 checkout 关 Modal）
+    expect(onClose).toHaveBeenCalled();
   });
 });

@@ -865,9 +865,7 @@
     },
     "placingOrder": "下单中...",
     "address": {
-      "changeA11y": "修改地址",
-      "addNew": "新增地址",
-      "addNewA11y": "新增地址，不离开结算页"
+      "changeA11y": "修改地址"
     },
     "summary": {
       "subtotal": "小计",
