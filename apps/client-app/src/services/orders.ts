@@ -53,7 +53,8 @@ interface OrderRaw {
   riderId: string | null;
   // 替换品批1（2026-10-29 D9/D13）：下单替换策略 + SPECIFY 白名单（可空，向后兼容）——
   // checkout SPECIFY UI 与详情页提示用；缺省 = 后端未升级（降级为 ALLOW 展示）
-  replacementPolicy?: 'ALLOW' | 'SPECIFY' | 'NONE' | null;
+  // 缺货策略枚举扩展（2026-11-29 后端落地）：+CONTACT（电话沟通）/ SHIP_PARTIAL（部分发货缺货退款）
+  replacementPolicy?: 'ALLOW' | 'SPECIFY' | 'NONE' | 'CONTACT' | 'SHIP_PARTIAL' | null;
   allowedReplacementSkuIds?: string[] | null;
   // Why: P10 §3.5 + P11 §3.2 骑手详情（后端项 1 方案 A：getOrderDetail include rider，toOrderWithRelations 平铺 avatarUrl + rating toString；real 模式 rider=null 时整个 undefined）
   rider?: {
@@ -111,7 +112,7 @@ interface CreateOrderPayload {
   paymentMethod: string;
   // 替换品批1（2026-10-29 D9/D13）：下单替换策略 + SPECIFY 白名单（可选，缺省后端默认 ALLOW；
   // superRefine 约束：SPECIFY ⇒ 白名单非空，非 SPECIFY ⇒ 禁传白名单）
-  replacementPolicy?: 'ALLOW' | 'SPECIFY' | 'NONE';
+  replacementPolicy?: 'ALLOW' | 'SPECIFY' | 'NONE' | 'CONTACT' | 'SHIP_PARTIAL';
   allowedReplacementSkuIds?: string[];
 }
 

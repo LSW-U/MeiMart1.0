@@ -158,30 +158,21 @@ export default function CheckoutPage() {
   // Why: 防止 submit 期间重复点击（Promise.all 查 SKU 时 createOrder.isPending 还是 false）
   const [submitting, setSubmitting] = useState(false);
 
-  // 替换品批1（2026-10-29 D9/D13）：下单替换策略 + SPECIFY 白名单选品。
-  // Why: 默认 ALLOW（后端同默认）；SPECIFY 打开选品面板，从购物车商品里勾选可接受的替换品
-  //（白名单 SKU 集合随单提交，后端 superRefine 强校验 SPECIFY⇒白名单非空）
-  const [replacementPolicy, setReplacementPolicy] = useState<'ALLOW' | 'SPECIFY' | 'NONE'>('ALLOW');
-  const [allowedSkuIds, setAllowedSkuIds] = useState<string[]>([]);
+  // 缺货策略（20261129 枚举扩展后端落地：CONTACT/SHIP_PARTIAL/NONE 直传；
+  // 原 SPECIFY 白名单借道方案已撤，自选替换品 UI 已砍）
+  const [replacementPolicy, setReplacementPolicy] = useState<'CONTACT' | 'SHIP_PARTIAL' | 'NONE'>(
+    'CONTACT',
+  );
   // 订单备注（20261129 补全链路）：后端落库截断 200 字，提交时空串不传
   const [remark, setRemark] = useState('');
-  // SPECIFY 切换时初始化白名单 = 当前选中项的 skuId（自身默认可替换为同 SKU 缺货时的同款是非法的，
-  // 后端会拒自指；这里给用户从购物车里挑其他品的起点——默认全不选，用户至少勾一个才能提交）
-  const toggleSpecPick = (skuId: string | null | undefined) => {
-    if (!skuId) return;
-    setAllowedSkuIds((prev) =>
-      prev.includes(skuId) ? prev.filter((id) => id !== skuId) : [...prev, skuId],
-    );
-  };
-  // 提交守卫：SPECIFY 必须至少勾 1 个白名单 SKU（与后端 superRefine 同口径的前置拦截）
-  const specifyInvalid = replacementPolicy === 'SPECIFY' && allowedSkuIds.length === 0;
-  // 摘要行右侧文案（20261129 改版）：SPECIFY 带已选件数，其余复用弹层选项文案
-  const oosSummaryText =
-    replacementPolicy === 'SPECIFY'
-      ? t('checkout.outOfStock.summarySpecify', { count: allowedSkuIds.length })
-      : t(
-          replacementPolicy === 'NONE' ? 'checkout.replacement.none' : 'checkout.replacement.allow',
-        );
+  // 摘要行右侧文案：复用弹层选项文案（三策略一一对应）
+  const oosSummaryText = t(
+    replacementPolicy === 'NONE'
+      ? 'checkout.outOfStock.cancelAll'
+      : replacementPolicy === 'SHIP_PARTIAL'
+        ? 'checkout.outOfStock.shipPartial'
+        : 'checkout.outOfStock.contact',
+  );
 
   // Why: 批B 支付枚举补位（微信支付预留）— available=false 为占位渠道（WECHAT_GLOBAL/ALIPAY_CN/
   // LOCAL_PSP），渲染到"即将上线"区且不可选中（点击提示暂未开通）；后端 createOrder 同口径拒绝（R2）。
@@ -258,11 +249,6 @@ export default function CheckoutPage() {
         toast.error(t('checkout.selectAddress'));
         return;
       }
-      // 替换品批1（D9/D13）：SPECIFY 白名单空 → 拦截（后端 superRefine 也会拒，这里前置提示）
-      if (specifyInvalid) {
-        toast.error(t('checkout.replacement.specifyEmpty'));
-        return;
-      }
       // 20261114 库存感知批（拍板 乙）：TOCTOU 窗口兜底——购物车页已自动取消断货勾选，
       // 但提交时数据可能刚变 stock=0。检测到即自动取消勾选（同购物车页 B 逻辑）+ toast，
       // 不打后端 409。mock 模式 stock 恒 undefined（mockDb 无该字段）不触发
@@ -296,11 +282,12 @@ export default function CheckoutPage() {
           paymentMethod,
           // 订单备注（20261129）：空串不传——后端落 null，详情页 null 不渲染
           ...(remark.trim() ? { remark: remark.trim().slice(0, 200) } : {}),
-          // 替换品批1（D9/D13）：策略随单提交；SPECIFY 带白名单，其他策略不带（后端禁传）
-          ...(replacementPolicy === 'SPECIFY'
-            ? { replacementPolicy: 'SPECIFY' as const, allowedReplacementSkuIds: allowedSkuIds }
-            : replacementPolicy === 'NONE'
-              ? { replacementPolicy: 'NONE' as const }
+          // 缺货策略（20261129 枚举扩展）：CONTACT/SHIP_PARTIAL/NONE 直传，均不带白名单
+          //（后端 superRefine：仅 SPECIFY 可带，其余带白名单 400）
+          ...(replacementPolicy === 'CONTACT'
+            ? { replacementPolicy: 'CONTACT' as const }
+            : replacementPolicy === 'SHIP_PARTIAL'
+              ? { replacementPolicy: 'SHIP_PARTIAL' as const }
               : {}),
         },
         totalPrice: finalTotal,
@@ -912,20 +899,12 @@ export default function CheckoutPage() {
         visible={addressModalVisible}
         onClose={() => setAddressModalVisible(false)}
       />
-      {/* 缺货策略弹层（20261129 改版）：三选项单选 + SPECIFY 白名单展开；选中即生效 */}
+      {/* 缺货策略弹层（20261129 枚举扩展接线）：CONTACT/SHIP_PARTIAL/NONE 三选项单选，选中即生效 */}
       <OutOfStockPolicySheet
         visible={showOosSheet}
         onClose={() => setShowOosSheet(false)}
         policy={replacementPolicy}
         onPolicyChange={setReplacementPolicy}
-        allowedSkuIds={allowedSkuIds}
-        onToggleSku={toggleSpecPick}
-        specifyInvalid={specifyInvalid}
-        items={selectedItems.map((i) => ({
-          id: i.id,
-          name: localize(i.product.name),
-          defaultSkuId: i.product.defaultSkuId,
-        }))}
       />
     </SafeAreaWrapper>
   );

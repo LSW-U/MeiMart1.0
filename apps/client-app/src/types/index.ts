@@ -215,7 +215,7 @@ export interface Order {
   scheduledFor?: string | null;
   // 替换品批1（2026-10-29 D9/D13）：下单替换策略（缺省/后端未升级 = null，前端按 ALLOW 展示）
   // + SPECIFY 白名单（仅 SPECIFY 有值）
-  replacementPolicy?: 'ALLOW' | 'SPECIFY' | 'NONE' | null;
+  replacementPolicy?: 'ALLOW' | 'SPECIFY' | 'NONE' | 'CONTACT' | 'SHIP_PARTIAL' | null;
   allowedReplacementSkuIds?: string[] | null;
   // 订单备注（20261129 补全链路）：后端落库截断 200 字，null = 未填；详情页非 null 才渲染
   remark?: string | null;

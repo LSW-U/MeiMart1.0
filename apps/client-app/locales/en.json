@@ -891,17 +891,12 @@
     "customerService": "Customer Service",
     "orderFailed": "Failed to place order. Please try again.",
     "orderPlaced": "Order placed successfully",
-    "replacement": {
-      "allow": "Accept suggested replacement",
-      "specify": "Choose allowed replacements",
-      "none": "Refund only",
-      "pickHint": "Pick allowed replacement items ({{count}} selected)",
-      "specifyEmpty": "Pick at least one replacement item, or switch to another option"
-    },
     "outOfStock": {
       "label": "If items are out of stock",
       "title": "If items are out of stock",
-      "summarySpecify": "Pick allowed replacements ({{count}} selected)"
+      "contact": "Call me if items are out of stock",
+      "shipPartial": "Ship the rest (refund out-of-stock items)",
+      "cancelAll": "Cancel the order if anything is out of stock"
     },
     "remark": {
       "label": "Order note",

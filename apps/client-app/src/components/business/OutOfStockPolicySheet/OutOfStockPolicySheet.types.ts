@@ -1,6 +1,8 @@
 import type { Dispatch, SetStateAction } from 'react';
 
-export type ReplacementPolicy = 'ALLOW' | 'SPECIFY' | 'NONE';
+// 20261129 后端枚举扩展落地：CONTACT（电话沟通）/ SHIP_PARTIAL（部分发货缺货退款）
+// 替换原借道映射（ALLOW/SPECIFY）。SPECIFY 保留在后端契约里但 UI 不再暴露（原自选替换品已砍）。
+export type ReplacementPolicy = 'CONTACT' | 'SHIP_PARTIAL' | 'NONE';
 
 export interface OutOfStockPolicySheetProps {
   visible: boolean;
@@ -9,12 +11,5 @@ export interface OutOfStockPolicySheetProps {
   policy: ReplacementPolicy;
   /** 策略变更（点选项即生效） */
   onPolicyChange: Dispatch<SetStateAction<ReplacementPolicy>>;
-  /** SPECIFY 白名单 skuId 集合（受控） */
-  allowedSkuIds: string[];
-  onToggleSku: (skuId: string | null | undefined) => void;
-  /** 白名单至少一项校验失败标记（沿用 checkout 的 specifyInvalid 口径） */
-  specifyInvalid: boolean;
-  /** 白名单候选 = 购物车选中项（product.name + defaultSkuId） */
-  items: { id: string; name: string; defaultSkuId: string | null | undefined }[];
   testID?: string;
 }

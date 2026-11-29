@@ -891,17 +891,12 @@
     "customerService": "Apoio ao Cliente",
     "orderFailed": "Falha ao fazer o pedido. Tente novamente.",
     "orderPlaced": "Pedido feito com sucesso",
-    "replacement": {
-      "allow": "Aceitar substituição sugerida",
-      "specify": "Escolher substituições permitidas",
-      "none": "Apenas reembolso",
-      "pickHint": "Escolha itens de substituição permitidos ({{count}} selecionados)",
-      "specifyEmpty": "Escolha pelo menos um item, ou mude de opção"
-    },
     "outOfStock": {
       "label": "Em caso de falta de estoque",
       "title": "Em caso de falta de estoque",
-      "summarySpecify": "Escolher substituições permitidas ({{count}} selecionados)"
+      "contact": "Ligue-me se houver falta de estoque",
+      "shipPartial": "Envie o resto (reembolse itens em falta)",
+      "cancelAll": "Cancele o pedido se algo estiver esgotado"
     },
     "remark": {
       "label": "Nota do pedido",

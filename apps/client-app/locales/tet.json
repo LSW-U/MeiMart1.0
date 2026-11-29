@@ -891,17 +891,12 @@
     "customerService": "Servisu Kliente",
     "orderFailed": "Falla halo pedidu. Favor koko fali.",
     "orderPlaced": "Pedidu halo ho suksesu",
-    "replacement": {
-      "allow": "Simu saran troka armazen",
-      "specify": "Hili troka ne'ebe autoriza",
-      "none": "De'it foun devolde",
-      "pickHint": "Hili produtu troka ne'ebe autoriza ({{count}} hili tiha)",
-      "specifyEmpty": "Hili minimum ida produtu troka, ka muda opseloken seluk"
-    },
     "outOfStock": {
       "label": "Wainhira produtu mamuk",
       "title": "Wainhira produtu mamuk",
-      "summarySpecify": "Hili troka ne'ebe autoriza ({{count}} hili tiha)"
+      "contact": "Telefone mai ha'u wainhira produtu mamuk",
+      "shipPartial": "Entrega seluk tan (reembolso produtu mamuk)",
+      "cancelAll": "Kansela pedidu diretamente wainhira iha produtu mamuk"
     },
     "remark": {
       "label": "Nota pedidu",
