@@ -269,21 +269,29 @@ beforeEach(() => {
 });
 
 describe('结算页支付方式列表（批B：含占位渠道）', () => {
-  it('渲染 8 张渠道卡：5 张可选 + "即将上线"区 3 张占位卡', () => {
+  // 20261130 折叠改版：平铺区 = 偏好置顶 + COD/银行转账去重前 2；其余可选渠道
+  //（WECHAT/PAYPAL/STRIPE）收进「其他支付方式」折叠区，点 toggle 展开后可见
+  it('渲染渠道卡：平铺区 2 张（COD+银行转账），WECHAT 等在折叠区，点开再展开', () => {
     render(<CheckoutPage />, { wrapper });
-    // 8 张卡全部渲染（占位卡也可见——列表可见"即将上线"）
+    // 平铺区 2 张卡 + 折叠开关可见
     expect(screen.getByTestId('payment-COD')).toBeTruthy();
+    expect(screen.getByTestId('payment-BANK_TRANSFER')).toBeTruthy();
+    expect(screen.getByTestId('payment-more-toggle')).toBeTruthy();
+    // 折叠区内渠道卡未渲染
+    expect(screen.queryByTestId('payment-WECHAT')).toBeNull();
+    // 点开 → WECHAT 等可选卡 + "即将上线"区 3 张占位卡全部渲染
+    fireEvent.press(screen.getByTestId('payment-more-toggle'));
     expect(screen.getByTestId('payment-WECHAT')).toBeTruthy();
     expect(screen.getByTestId('payment-WECHAT_GLOBAL')).toBeTruthy();
     expect(screen.getByTestId('payment-ALIPAY_CN')).toBeTruthy();
     expect(screen.getByTestId('payment-LOCAL_PSP')).toBeTruthy();
-    // "即将上线"区标题 + 3 张占位卡在区内
     expect(screen.getByTestId('coming-soon-block')).toBeTruthy();
     expect(screen.getByText('payment.methods.comingSoonTitle')).toBeTruthy();
   });
 
   it('占位渠道卡点击提示"暂未开通"，不进入选中态', () => {
     render(<CheckoutPage />, { wrapper });
+    fireEvent.press(screen.getByTestId('payment-more-toggle'));
     fireEvent.press(screen.getByTestId('payment-WECHAT_GLOBAL'));
     expect(mockToastInfo).toHaveBeenCalledWith('payment.methods.comingSoonHint');
   });
@@ -394,6 +402,8 @@ it('全列表无 isDefault（占位渠道在列）→ 自动回填首个可选�
   render(<CheckoutPage />, { wrapper });
   const cod = await screen.findByTestId('payment-COD', {}, { timeout: 2000 });
   expect(cod.props.accessibilityState.selected).toBe(true);
+  // 20261130 折叠改版：占位卡在「即将上线」区，跟随 toggle 展开后可见
+  fireEvent.press(screen.getByTestId('payment-more-toggle'));
   expect(screen.getByTestId('coming-soon-block')).toBeTruthy();
   // 提交按钮仍 disabled：本文件 useCart mock 返回空购物车（selectedItems.length===0 守卫），
   // 与支付回填无关——本用例只取证回填（上方 COD selected=true），提交解锁已由
@@ -440,6 +450,9 @@ describe('批1 T3 支付方式接线验收', () => {
     render(<CheckoutPage />, { wrapper });
     // available:false 渠道只渲染在"即将上线"区（a11y role=button 占位卡，无 radio 语义），
     // 不进可选 radio 列表——通过 role 断言区分两个分区（testID 两区同名共用 payment-<id>）
+    // 20261130 折叠改版：全部 available:false 时可选区为空，无平铺卡也无折叠开关
+    //（collapsedMethods.length===0 不渲染 toggle），占位卡直接可见
+    expect(screen.queryByTestId('payment-more-toggle')).toBeNull();
     for (const code of ['WECHAT_GLOBAL', 'ALIPAY_CN', 'LOCAL_PSP']) {
       const card = screen.getByTestId(`payment-${code}`);
       expect(card.props.accessibilityRole).toBe('button');
@@ -454,8 +467,10 @@ describe('批1 T3 支付方式接线验收', () => {
   });
 
   it('选中值提交 = code 大写枚举（checkout.tsx toUpperCase 通道断言）', async () => {
-    // makeMethods 中 WECHAT available:true 可选；点击后进入选中态，提交值经 toUpperCase 透传 code
+    // makeMethods 中 WECHAT available:true 可选；折叠改版后 WECHAT 在折叠区，
+    // 先展开再点击进入选中态，提交值经 toUpperCase 透传 code
     render(<CheckoutPage />, { wrapper });
+    fireEvent.press(screen.getByTestId('payment-more-toggle'));
     const wechat = screen.getByTestId('payment-WECHAT');
     expect(wechat.props.accessibilityState.selected).toBe(false);
     fireEvent.press(wechat);

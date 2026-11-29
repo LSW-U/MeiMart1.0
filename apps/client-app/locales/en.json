@@ -855,7 +855,9 @@
       "alipay": "Alipay",
       "cash": "Cash on delivery",
       "laispay": "LaisPay Wallet",
-      "card": "Bank card"
+      "card": "Bank card",
+      "moreMethods": "More payment methods",
+      "collapseMethods": "Show less"
     },
     "section": {
       "deliveryAddress": "Delivery address",
@@ -900,8 +902,7 @@
     },
     "remark": {
       "label": "Order note",
-      "placeholder": "e.g. leave at the door",
-      "optional": "(optional)"
+      "placeholder": "e.g. leave at the door"
     },
     "addressModal": {
       "title": "New address",

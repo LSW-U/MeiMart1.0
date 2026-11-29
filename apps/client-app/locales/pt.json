@@ -855,7 +855,9 @@
       "alipay": "Alipay",
       "cash": "Pagamento na entrega",
       "laispay": "Carteira LaisPay",
-      "card": "Cartão bancário"
+      "card": "Cartão bancário",
+      "moreMethods": "Mais métodos de pagamento",
+      "collapseMethods": "Mostrar menos"
     },
     "section": {
       "deliveryAddress": "Endereço de entrega",
@@ -900,8 +902,7 @@
     },
     "remark": {
       "label": "Nota do pedido",
-      "placeholder": "ex.: deixar à porta",
-      "optional": "(opcional)"
+      "placeholder": "ex.: deixar à porta"
     },
     "addressModal": {
       "title": "Novo endereço",

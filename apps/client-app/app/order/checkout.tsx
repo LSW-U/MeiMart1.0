@@ -7,7 +7,6 @@ import {
   Alert,
   ActivityIndicator,
   Platform,
-  TextInput,
 } from 'react-native';
 import { useRef, useEffect, useMemo, useState } from 'react';
 import { router } from 'expo-router';
@@ -28,6 +27,7 @@ import { Icon } from '@/components/ui/Icon';
 import { SafeImage } from '@/components/ui/SafeImage/SafeImage';
 import { CouponPicker } from '@/components/business/CouponPicker/CouponPicker';
 import { OutOfStockPolicySheet } from '@/components/business/OutOfStockPolicySheet';
+import { RemarkSheet } from '@/components/business/RemarkSheet';
 import { CheckoutAddressModal } from '@/components/business/CheckoutAddressModal/CheckoutAddressModal';
 import {
   useCart,
@@ -96,6 +96,8 @@ export default function CheckoutPage() {
   const [showCouponModal, setShowCouponModal] = useState(false);
   // 缺货策略弹层（20261129：摘要行 + action sheet 改版）
   const [showOosSheet, setShowOosSheet] = useState(false);
+  // 订单备注弹层（20261130 改版：页内输入卡收成摘要行 + RemarkSheet）
+  const [showRemarkSheet, setShowRemarkSheet] = useState(false);
   // 业务增强批1 5.5：页内快速新增地址 Modal（保存后自动选中，留在 checkout）
   const [addressModalVisible, setAddressModalVisible] = useState(false);
   // Why: 券列表（Modal 数据源，real + mock 都拉，mock 走 mockDb 适配）
@@ -179,6 +181,26 @@ export default function CheckoutPage() {
   // available undefined 视为可用（旧 mock 数据兼容）。
   const availableMethods = (paymentMethods ?? []).filter((m) => m.available !== false);
   const comingSoonMethods = (paymentMethods ?? []).filter((m) => m.available === false);
+
+  // 20261130 支付折叠（用户拍板）：平铺区只留 2 个——偏好渠道置顶 + COD/银行转账补位（按原
+  // 顺序去重取前 2），其余（信用卡/微信/PayPal…）收进「其他支付方式」折叠区，点开再展开。
+  // Why 偏好置顶：用户设了偏好（后端 profile > 本地缓存 > COD 兜底），所选渠道必须第一眼可见；
+  // preferredMethodId 已在可用集合内校验过（:133 优先级链），未命中/无偏好时自然退化为
+  // [COD, 银行转账]。selectedMethod 在折叠区则强制展开（手选哨兵场景防已选渠道被藏起）。
+  const flatMethods = useMemo(() => {
+    const preferred = availableMethods.find((m) => m.id === preferredMethodId);
+    const rest = availableMethods.filter((m) => m.id !== preferredMethodId);
+    const ordered = preferred ? [preferred, ...rest] : rest;
+    return ordered.slice(0, 2);
+  }, [availableMethods, preferredMethodId]);
+  const collapsedMethods = useMemo(
+    () => availableMethods.filter((m) => !flatMethods.some((f) => f.id === m.id)),
+    [availableMethods, flatMethods],
+  );
+  // Why: 选中项落在折叠区（列表重排/异步偏好竞态窗口）时默认展开，防已选渠道不可见
+  const [showAllMethods, setShowAllMethods] = useState(false);
+  const collapsedHasSelected = collapsedMethods.some((m) => m.id === selectedMethod);
+  const shouldShowAll = showAllMethods || collapsedHasSelected;
 
   // Why: subtotal 用本地购物车算（line item 单价 × 数量，与商品行展示一致）。
   //      real 模式 payableAmount 后端已聚合（itemsSubtotal + deliveryFee - discount），直接用作实付；
@@ -506,37 +528,36 @@ export default function CheckoutPage() {
               </Pressable>
             </View>
 
-            {/* 订单备注（20261129 补全链路：HTML 原型无此设计，新增朴素输入框，后端截断 200 字） */}
+            {/* 订单备注（20261130 改版：页内 72px 输入卡收成摘要行 + RemarkSheet 弹层，
+                同「如遇缺货」摘要行模式；未填显 placeholder 灰字，已填显内容单行截断） */}
             <View style={styles.section}>
-              <View style={styles.cardHeader}>
-                <Text style={[styles.sectionTitle, { color: colors['on-surface-variant'] }]}>
-                  {t('checkout.remark.label')}
-                </Text>
-                <Text style={[styles.paymentSubtitle, { color: colors['on-surface-variant'] }]}>
-                  {t('checkout.remark.optional')}
-                </Text>
-              </View>
-              <View
+              <Pressable
+                testID="checkout-remark-summary"
+                onPress={() => setShowRemarkSheet(true)}
+                accessibilityRole="button"
+                accessibilityLabel={t('checkout.remark.label')}
                 style={[
                   styles.card,
+                  styles.oosRow,
                   {
                     backgroundColor: colors['surface-container-lowest'],
                     borderColor: colors['outline-variant'],
                   },
                 ]}
               >
-                <TextInput
-                  testID="checkout-remark-input"
-                  value={remark}
-                  onChangeText={setRemark}
-                  placeholder={t('checkout.remark.placeholder')}
-                  placeholderTextColor={colors.outline}
-                  multiline
-                  maxLength={200}
-                  accessibilityLabel={t('checkout.remark.label')}
-                  style={[styles.remarkInput, { color: colors['on-surface'] }]}
-                />
-              </View>
+                <Text style={[styles.paymentName, { color: colors['on-surface'] }]}>
+                  {t('checkout.remark.label')}
+                </Text>
+                <View style={styles.oosRight}>
+                  <Text
+                    style={[styles.paymentName, { color: colors['on-surface-variant'] }]}
+                    numberOfLines={1}
+                  >
+                    {remark.trim() || t('checkout.remark.placeholder')}
+                  </Text>
+                  <Icon symbol="chevron_right" size={18} color={colors.outline} />
+                </View>
+              </Pressable>
             </View>
 
             {/* PAYMENT METHOD 区 */}
@@ -545,7 +566,7 @@ export default function CheckoutPage() {
                 {t('checkout.section.paymentMethod')}
               </Text>
               <View style={styles.paymentList}>
-                {availableMethods.map((m) => {
+                {(shouldShowAll ? [...flatMethods, ...collapsedMethods] : flatMethods).map((m) => {
                   const selected = m.id === selectedMethod;
                   return (
                     <Pressable
@@ -609,6 +630,35 @@ export default function CheckoutPage() {
                     </Pressable>
                   );
                 })}
+                {/* 20261130 折叠开关：收起态显「其他支付方式」，展开态显「收起」。
+                    选中项在折叠区时 shouldShowAll 强制 true，此时也允许手动收起吗？——不允许
+                    （收起会把已选渠道藏起来），仅 showAllMethods 为 true 且无折叠区选中时才可收起 */}
+                {collapsedMethods.length > 0 && (
+                  <Pressable
+                    testID="payment-more-toggle"
+                    onPress={() => setShowAllMethods(!showAllMethods)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t(
+                      shouldShowAll
+                        ? 'checkout.payment.collapseMethods'
+                        : 'checkout.payment.moreMethods',
+                    )}
+                    style={({ pressed }) => [styles.moreMethodsBtn, pressed && { opacity: 0.7 }]}
+                  >
+                    <Text style={[styles.moreMethodsText, { color: colors.secondary }]}>
+                      {t(
+                        shouldShowAll
+                          ? 'checkout.payment.collapseMethods'
+                          : 'checkout.payment.moreMethods',
+                      )}
+                    </Text>
+                    <Icon
+                      symbol={shouldShowAll ? 'expand_less' : 'expand_more'}
+                      size={18}
+                      color={colors.secondary}
+                    />
+                  </Pressable>
+                )}
                 {/* 批B 占位渠道"即将上线"区：可见不可选（点击提示暂未开通），与后端 R2 下单拒绝同口径 */}
                 {comingSoonMethods.length > 0 && (
                   <View
@@ -906,6 +956,13 @@ export default function CheckoutPage() {
         policy={replacementPolicy}
         onPolicyChange={setReplacementPolicy}
       />
+      {/* 订单备注弹层（20261130 改版）：草稿编辑 + 保存回写 */}
+      <RemarkSheet
+        visible={showRemarkSheet}
+        onClose={() => setShowRemarkSheet(false)}
+        value={remark}
+        onChange={setRemark}
+      />
     </SafeAreaWrapper>
   );
 }
@@ -1033,6 +1090,15 @@ const styles = StyleSheet.create({
   },
   paymentText: { gap: 2, flex: 1 },
   paymentName: { ...typography['body-sm'], fontWeight: '700' },
+  // 20261130 折叠开关行：居中文字链 + 箭头，上下细分隔留白
+  moreMethodsBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingVertical: spacing.sm,
+  },
+  moreMethodsText: { ...typography['body-sm'], fontWeight: '600' },
   paymentSubtitle: { ...typography['body-sm'], fontSize: 10 },
 
   // Order Summary
@@ -1051,12 +1117,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   // 订单备注输入框（20261129）：multiline 自高，无固定行数
-  remarkInput: {
-    ...typography['body-md'],
-    minHeight: 72,
-    textAlignVertical: 'top',
-    padding: 0, // 卡片已给 padding，清 TextInput 默认内边距对齐
-  },
+  // 20261130 备注输入迁去 RemarkSheet（原 remarkInput 样式已删，弹层内自带）
   summaryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

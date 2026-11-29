@@ -855,7 +855,9 @@
       "alipay": "支付宝",
       "cash": "货到付款",
       "laispay": "LaisPay 钱包",
-      "card": "银行卡"
+      "card": "银行卡",
+      "moreMethods": "其他支付方式",
+      "collapseMethods": "收起"
     },
     "section": {
       "deliveryAddress": "收货地址",
@@ -900,8 +902,7 @@
     },
     "remark": {
       "label": "订单备注",
-      "placeholder": "如：放门口即可，无需联系",
-      "optional": "（选填）"
+      "placeholder": "如：放门口即可，无需联系"
     },
     "addressModal": {
       "title": "新增地址",

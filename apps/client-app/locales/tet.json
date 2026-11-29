@@ -855,7 +855,9 @@
       "alipay": "Alipay",
       "cash": "Paga iha fatin",
       "laispay": "Karteira LaisPay",
-      "card": "Kartaun banco"
+      "card": "Kartaun banco",
+      "moreMethods": "Forma pagamentu seluk",
+      "collapseMethods": "Reke', sawain"
     },
     "section": {
       "deliveryAddress": "Enderesu entrega",
@@ -900,8 +902,7 @@
     },
     "remark": {
       "label": "Nota pedidu",
-      "placeholder": "Ez.: deke iha porta, la presiza kontakta",
-      "optional": "(opsional)"
+      "placeholder": "Ez.: deke iha porta, la presiza kontakta"
     },
     "addressModal": {
       "title": "Enderesu foun",
